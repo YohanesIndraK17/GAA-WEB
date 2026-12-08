@@ -706,6 +706,7 @@
 
       chatInput.value = '';
       chatInput.style.height = 'auto';
+      chatInput.style.overflowY = 'hidden';
       showTyping();
 
       let botReplyText = null;
@@ -817,7 +818,9 @@
 
     chatInput.addEventListener('input', () => {
       chatInput.style.height = 'auto';
-      chatInput.style.height = Math.min(chatInput.scrollHeight, 96) + 'px';
+      const nextHeight = Math.min(chatInput.scrollHeight, 92);
+      chatInput.style.height = nextHeight + 'px';
+      chatInput.style.overflowY = chatInput.scrollHeight > 92 ? 'auto' : 'hidden';
     });
 
     chatInput.addEventListener('keydown', (e) => {

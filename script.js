@@ -394,4 +394,439 @@
   };
 
   initSnowCursor();
+
+  /* ---------- AI Chatbot Widget ---------- */
+  const initChatbot = () => {
+    const root = document.getElementById('gaa-chatbot');
+    const toggleBtn = document.getElementById('chatbot-toggle');
+    const closeBtn = document.getElementById('chatbot-close');
+    const clearBtn = document.getElementById('chatbot-clear');
+    const win = document.getElementById('chatbot-window');
+    const messagesEl = document.getElementById('chatbot-messages');
+    const chipsEl = document.getElementById('chatbot-chips');
+    const chatForm = document.getElementById('chatbot-form');
+    const chatInput = document.getElementById('chatbot-input');
+    const sendBtn = document.getElementById('chatbot-send');
+    const modeLabel = document.getElementById('chatbot-mode-label');
+
+    if (!root || !toggleBtn || !win || !messagesEl || !chatForm || !chatInput) return;
+
+    const STORAGE_KEY = 'gaa_chat_history_v1';
+    const GMAIL_BASE = 'https://mail.google.com/mail/?view=cm&fs=1&to=sales@gilangarthajaya.co.id';
+    const MAPS_CIKARANG = 'https://maps.app.goo.gl/MCCpma5KpFidb746A';
+    const MAPS_CIBITUNG = 'https://maps.app.goo.gl/crf8iwnoeDY9LgsDA';
+
+    let isBusy = false;
+    let history = [];
+
+    const defaultGreeting = {
+      role: 'assistant',
+      content: 'Halo! Saya **GAA AI Assistant** dari **PT. Gilang Arthajaya Abadi**.\n\nAda yang bisa saya bantu seputar fabrikasi sheet metal, mesin TRUMPF, lokasi pabrik, sustainability, atau permintaan penawaran (RFQ)?',
+      actions: [
+        { label: 'Lihat Produk', href: '#products' },
+        { label: 'Kirim Email (Gmail)', href: GMAIL_BASE, external: true }
+      ]
+    };
+
+    const escapeHtml = (str) => String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const formatReplyHtml = (text) => {
+      const escaped = escapeHtml(text || '');
+      const withLinks = escaped.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`
+      );
+      const withBold = withLinks.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+      const lines = withBold.split(/\r?\n/);
+      let html = '';
+      let inList = false;
+
+      lines.forEach((line) => {
+        const trimmed = line.trim();
+        const bulletMatch = trimmed.match(/^[-•*]\s+(.+)/);
+        if (bulletMatch) {
+          if (!inList) {
+            html += '<ul>';
+            inList = true;
+          }
+          html += `<li>${bulletMatch[1]}</li>`;
+        } else {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          if (trimmed === '') {
+            // paragraph spacer handled cleanly
+          } else {
+            html += `<p>${trimmed}</p>`;
+          }
+        }
+      });
+
+      if (inList) html += '</ul>';
+      return html || '<p></p>';
+    };
+
+    const saveHistory = () => {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-20)));
+      } catch (_) {
+        // ignore storage errors
+      }
+    };
+
+    const loadHistory = () => {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (_) {
+        // ignore
+      }
+      return null;
+    };
+
+    const scrollToBottom = () => {
+      requestAnimationFrame(() => {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      });
+    };
+
+    const appendMessageEl = (msg) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = `chatbot-msg ${msg.role === 'user' ? 'chatbot-msg--user' : 'chatbot-msg--bot'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'chatbot-bubble';
+      if (msg.role === 'user') {
+        bubble.textContent = msg.content;
+      } else {
+        bubble.innerHTML = formatReplyHtml(msg.content);
+        if (Array.isArray(msg.actions) && msg.actions.length > 0) {
+          const actionsWrap = document.createElement('div');
+          actionsWrap.className = 'chatbot-actions';
+          msg.actions.forEach((act) => {
+            const a = document.createElement('a');
+            a.className = 'chatbot-action-link';
+            a.href = act.href;
+            a.textContent = act.label;
+            if (act.external) {
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+            }
+            actionsWrap.appendChild(a);
+          });
+          bubble.appendChild(actionsWrap);
+        }
+      }
+
+      wrapper.appendChild(bubble);
+      messagesEl.appendChild(wrapper);
+      scrollToBottom();
+    };
+
+    const renderAll = () => {
+      messagesEl.innerHTML = '';
+      history.forEach(appendMessageEl);
+    };
+
+    const showTyping = () => {
+      const el = document.createElement('div');
+      el.className = 'chatbot-msg chatbot-msg--bot';
+      el.id = 'chatbot-typing-row';
+      el.innerHTML = '<div class="chatbot-bubble chatbot-typing" aria-label="Sedang mengetik"><span></span><span></span><span></span></div>';
+      messagesEl.appendChild(el);
+      scrollToBottom();
+    };
+
+    const hideTyping = () => {
+      const el = document.getElementById('chatbot-typing-row');
+      if (el) el.remove();
+    };
+
+    const detectEnglish = (q) => /\b(what|where|how|who|price|quote|rfq|machine|location|plant|address|product|about|contact|email|hello|hi)\b/i.test(q);
+
+    const buildContextualActions = (text) => {
+      const q = text.toLowerCase();
+      const actions = [];
+      if (/(lokasi|alamat|pabrik|plant|maps|cikarang|cibitung|where|address)/.test(q)) {
+        actions.push({ label: 'Maps Cikarang', href: MAPS_CIKARANG, external: true });
+        actions.push({ label: 'Maps Cibitung', href: MAPS_CIBITUNG, external: true });
+      }
+      if (/(mesin|fasilitas|trumpf|laser|punch|bend|coating|machine|equipment)/.test(q)) {
+        actions.push({ label: 'Lihat Fasilitas', href: '#facilities' });
+      }
+      if (/(produk|layanan|custom|racking|display|enclosure|interior|product)/.test(q)) {
+        actions.push({ label: 'Lihat Produk', href: '#products' });
+      }
+      if (/(sustain|karbon|carbon|co2|emisi|lingkungan)/.test(q)) {
+        actions.push({ label: 'Lihat Sustainability', href: '#sustainability' });
+      }
+      if (/(harga|penawaran|order|pesan|beli|rfq|quote|kontak|email|hubungi|contact|sales)/.test(q)) {
+        const mailUrl = `${GMAIL_BASE}&su=${encodeURIComponent('[AI Chat Inquiry] Permintaan Informasi / Penawaran')}&body=${encodeURIComponent('Halo Tim Sales PT. Gilang Arthajaya Abadi,\n\nSaya ingin menanyakan mengenai:\n' + text + '\n')}`;
+        actions.push({ label: 'Email Tim Sales (Gmail)', href: mailUrl, external: true });
+      }
+      return actions.slice(0, 3);
+    };
+
+    const generateSmartLocalReply = (userText) => {
+      const q = userText.toLowerCase();
+      const isEn = detectEnglish(userText);
+
+      if (/^(halo|hai|hi|hello|hey|pagi|siang|sore|malam|permisi)\b/i.test(q.trim())) {
+        return {
+          content: isEn
+            ? 'Hello! Welcome to **PT. Gilang Arthajaya Abadi**. I can help you with information about our sheet metal fabrication services, TRUMPF machinery, plant locations, sustainability commitment, or quotation requests. What would you like to know?'
+            : 'Halo! Selamat datang di **PT. Gilang Arthajaya Abadi**. Saya siap membantu Anda mengetahui layanan fabrikasi sheet metal, mesin produksi TRUMPF, lokasi pabrik, data sustainability, atau cara meminta penawaran harga. Ada yang ingin ditanyakan?',
+          actions: [
+            { label: 'Produk & Layanan', href: '#products' },
+            { label: 'Hubungi Sales', href: GMAIL_BASE, external: true }
+          ]
+        };
+      }
+
+      if (/(mesin|fasilitas|alat|teknologi|trumpf|laser|punch|bend|powder|coating|trutops|machine|equipment|facility)/.test(q)) {
+        return {
+          content: isEn
+            ? '**PT. Gilang Arthajaya Abadi** operates advanced **TRUMPF** machinery and an integrated finishing line:\n- **TRUMPF TruPunch 5000** — high-speed precision CNC punching\n- **TRUMPF TruLaser 3030** — clean, flexible precision laser cutting\n- **TRUMPF TruBend 3066 & TruBend 3100** — accurate, consistent bending\n- **TruTops Software** — integrated programming & production workflow\n- **Powder Coating Line** — durable, high-quality surface finishing'
+            : 'Produksi **PT. Gilang Arthajaya Abadi** didukung teknologi **TRUMPF** dan lini finishing terintegrasi:\n- **TRUMPF TruPunch 5000** — punching CNC berkecepatan dan akurasi tinggi\n- **TRUMPF TruLaser 3030** — pemotongan laser presisi dengan hasil tepi rapi\n- **TRUMPF TruBend 3066 & TruBend 3100** — pembengkokan (bending) presisi & konsisten\n- **TruTops Software** — pemrograman dan alur kerja produksi terintegrasi\n- **Powder Coating Line** — finishing cat powder yang kuat dan berkualitas tinggi',
+          actions: [{ label: 'Lihat Bagian Facilities', href: '#facilities' }]
+        };
+      }
+
+      if (/(produk|product|jasa|layanan|buat|bikin|custom|racking|display|enclosure|panel|interior|fabrikasi|sheet metal)/.test(q)) {
+        return {
+          content: isEn
+            ? 'We deliver end-to-end **Sheet Metal Fabrication & Engineering Solutions**, including:\n- **Marketing Display**\n- **Racking Systems**\n- **Electrical Enclosure**\n- **Design Interior** (metal elements)\n- **Customized Products** tailored to your technical drawings and requirements'
+            : 'Kami melayani **Sheet Metal Fabrication & Engineering Solutions** dari desain hingga produk jadi:\n- **Marketing Display**\n- **Racking Systems**\n- **Electrical Enclosure**\n- **Design Interior**\n- **Customized Products** sesuai kebutuhan dan gambar teknik pelanggan',
+          actions: [
+            { label: 'Lihat Product Spectrum', href: '#products' },
+            { label: 'Konsultasi Custom Order', href: GMAIL_BASE, external: true }
+          ]
+        };
+      }
+
+      if (/(alamat|lokasi|dimana|di mana|pabrik|plant|cikarang|cibitung|bekasi|maps|peta|where|location|address)/.test(q)) {
+        return {
+          content: isEn
+            ? 'We operate **2 production plants** in Bekasi, West Java:\n- **Cikarang Plant:** Jl. Sungkai Blok F25-09H, Kawasan Industri Delta Silicon 3, Lippo Cikarang, Bekasi 17550\n- **Cibitung Plant:** Jl. Raya Imam Bonjol No.1, RT.007/RW.08, Sukadanau, Kec. Cikarang Barat, Kabupaten Bekasi 17843'
+            : 'Kami memiliki **2 lokasi pabrik produksi** di Bekasi, Jawa Barat:\n- **Cikarang Plant:** Jl. Sungkai Blok F25-09H, Kawasan Industri Delta Silicon 3, Lippo Cikarang, Bekasi 17550\n- **Cibitung Plant:** Jl. Raya Imam Bonjol No.1, RT.007/RW.08, Sukadanau, Kec. Cikarang Barat, Kabupaten Bekasi 17843',
+          actions: [
+            { label: 'Google Maps Cikarang', href: MAPS_CIKARANG, external: true },
+            { label: 'Google Maps Cibitung', href: MAPS_CIBITUNG, external: true }
+          ]
+        };
+      }
+
+      if (/(harga|biaya|tarif|penawaran|quotation|quote|rfq|order|pesan|kontak|contact|telepon|telp|phone|wa|whatsapp|email|gmail|sales)/.test(q)) {
+        const mailUrl = `${GMAIL_BASE}&su=${encodeURIComponent('[RFQ / Website Inquiry] Permintaan Penawaran')}&body=${encodeURIComponent('Halo Tim Sales PT. Gilang Arthajaya Abadi,\n\nSaya tertarik untuk menanyakan penawaran / kerja sama:\n' + userText + '\n\nNama:\nPerusahaan:\nNo. Telepon:\n')}`;
+        return {
+          content: isEn
+            ? 'For quotations (RFQ), custom drawings, or project consultations, please reach our team directly:\n- **Email:** sales@gilangarthajaya.co.id\n- **Phone:** +62 21 8991 3178 / 79\n\nYou can also send your project details directly via our Contact form or Gmail button below.'
+            : 'Untuk permintaan penawaran harga (**RFQ**), pengiriman gambar teknik, atau konsultasi proyek, silakan hubungi tim sales kami:\n- **Email:** sales@gilangarthajaya.co.id\n- **Telepon:** +62 21 8991 3178 / 79\n\nAnda dapat langsung membuka Gmail dengan format pesan siap kirim melalui tombol di bawah atau mengisi form di bagian Contact.',
+          actions: [
+            { label: 'Kirim Penawaran via Gmail', href: mailUrl, external: true },
+            { label: 'Buka Form Kontak', href: '#contact' }
+          ]
+        };
+      }
+
+      if (/(sustain|karbon|carbon|co2|emisi|ramah lingkungan|hijau|scope|environment)/.test(q)) {
+        return {
+          content: isEn
+            ? 'Our **Carbon Footprint Declaration (2021–2024)** shows measurable environmental progress:\n- **54% reduction** in CO₂ intensity per unit of sales (2021 to 2024)\n- **Scope 1 (Direct emissions):** 0 tons (2021 & 2024)\n- **Scope 2 (Indirect emissions):** 422 tons (2021) → **313 tons (2024)** (**-26%**)'
+            : 'Komitmen **Sustainability** PT. Gilang Arthajaya Abadi (periode 2021–2024):\n- Penurunan intensitas emisi **CO₂ per unit penjualan sebesar 54%**\n- **Scope 1 (Emisi langsung):** 0 ton (2021 & 2024)\n- **Scope 2 (Emisi tidak langsung):** 422 ton (2021) → **313 ton (2024)** (**turun 26%**)',
+          actions: [{ label: 'Lihat Bagian Sustainability', href: '#sustainability' }]
+        };
+      }
+
+      if (/(tentang|profil|sejarah|berdiri|visi|misi|about|company|profile|vision|mission|klien|client|siapa)/.test(q)) {
+        return {
+          content: isEn
+            ? '**PT. Gilang Arthajaya Abadi** was established in **January 2017** as an experienced sheet metal work provider delivering fast, competitive, high-quality engineering solutions.\n- **Vision:** To be the most trusted and advanced sheet metal company in Indonesia.\n- **Mission:** To be the most innovative and advanced sheet metal company in Indonesia.'
+            : '**PT. Gilang Arthajaya Abadi** berdiri sejak **Januari 2017** sebagai penyedia solusi sheet metal dan engineering yang mengutamakan presisi, kecepatan, dan keandalan.\n- **Visi:** Menjadi perusahaan sheet metal paling tepercaya dan maju di Indonesia dengan produk berkualitas tinggi dan efisiensi biaya.\n- **Misi:** Menjadi perusahaan sheet metal paling inovatif dan maju di Indonesia.',
+          actions: [
+            { label: 'Tentang Kami', href: '#about' },
+            { label: 'Lihat Klien', href: '#clients' }
+          ]
+        };
+      }
+
+      if (/(terima kasih|makasih|thanks|thank you|oke|ok|siap)/.test(q)) {
+        return {
+          content: isEn
+            ? 'You are very welcome! Feel free to ask anytime or reach out to **sales@gilangarthajaya.co.id** whenever you are ready to discuss your project.'
+            : 'Sama-sama! Jika ada pertanyaan lain seputar fabrikasi sheet metal atau ingin konsultasi proyek, silakan tanyakan kapan saja atau hubungi **sales@gilangarthajaya.co.id**.',
+          actions: [{ label: 'Hubungi via Gmail', href: GMAIL_BASE, external: true }]
+        };
+      }
+
+      return {
+        content: isEn
+          ? 'Thank you for your question! I can share details about **PT. Gilang Arthajaya Abadi** regarding:\n- **Products & Custom Fabrication** (displays, racking, enclosures, interiors)\n- **TRUMPF Machinery & Powder Coating**\n- **Cikarang & Cibitung Plant Locations**\n- **Sustainability & Carbon Footprint**\n- **Quotation / Contact (+62 21 8991 3178)**'
+          : 'Terima kasih atas pertanyaannya! Saya dapat membantu Anda dengan informasi mengenai **PT. Gilang Arthajaya Abadi**, seperti:\n- **Produk & Fabrikasi Custom** (display, racking, electrical enclosure, interior)\n- **Mesin TRUMPF & Powder Coating Line**\n- **Lokasi Pabrik Cikarang & Cibitung**\n- **Data Sustainability / Emisi CO₂**\n- **Penawaran Harga & Kontak (+62 21 8991 3178)**',
+        actions: [
+          { label: 'Tanya Tim Sales (Gmail)', href: `${GMAIL_BASE}&su=${encodeURIComponent('[Website Inquiry] Pertanyaan')}&body=${encodeURIComponent(userText)}`, external: true },
+          { label: 'Ke Form Kontak', href: '#contact' }
+        ]
+      };
+    };
+
+    const setOpen = (open) => {
+      root.setAttribute('data-open', open ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', open ? 'Close GAA AI Assistant' : 'Open GAA AI Assistant');
+      win.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (open) {
+        setTimeout(() => {
+          chatInput.focus();
+          scrollToBottom();
+        }, 120);
+      }
+    };
+
+    const sendUserMessage = async (rawText) => {
+      const text = (rawText || '').trim();
+      if (!text || isBusy) return;
+
+      isBusy = true;
+      if (sendBtn) sendBtn.disabled = true;
+
+      const userMsg = { role: 'user', content: text };
+      history.push(userMsg);
+      appendMessageEl(userMsg);
+      saveHistory();
+
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      showTyping();
+
+      let botReplyText = null;
+      let usedLiveAi = false;
+
+      try {
+        const apiMessages = history
+          .slice(-10)
+          .map((m) => ({ role: m.role, content: m.content }));
+
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: apiMessages })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.mode === 'ai' && typeof data.reply === 'string' && data.reply.trim()) {
+            botReplyText = data.reply.trim();
+            usedLiveAi = true;
+            if (modeLabel && data.provider) {
+              const providerName = data.provider.charAt(0).toUpperCase() + data.provider.slice(1);
+              modeLabel.textContent = `AI Live (${providerName}) • Online`;
+            }
+          }
+        }
+      } catch (_) {
+        // Network / static file preview -> fallback smoothly
+      }
+
+      hideTyping();
+
+      let botMsg;
+      if (usedLiveAi && botReplyText) {
+        botMsg = {
+          role: 'assistant',
+          content: botReplyText,
+          actions: buildContextualActions(text + ' ' + botReplyText)
+        };
+      } else {
+        const local = generateSmartLocalReply(text);
+        botMsg = {
+          role: 'assistant',
+          content: local.content,
+          actions: local.actions
+        };
+      }
+
+      history.push(botMsg);
+      appendMessageEl(botMsg);
+      saveHistory();
+
+      isBusy = false;
+      if (sendBtn) sendBtn.disabled = false;
+      chatInput.focus();
+    };
+
+    // Initialize conversation
+    const saved = loadHistory();
+    history = saved || [defaultGreeting];
+    renderAll();
+
+    // Events
+    toggleBtn.addEventListener('click', () => {
+      const currentlyOpen = root.getAttribute('data-open') === 'true';
+      setOpen(!currentlyOpen);
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => setOpen(false));
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        history = [defaultGreeting];
+        saveHistory();
+        renderAll();
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.getAttribute('data-open') === 'true') {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+
+    if (chipsEl) {
+      chipsEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chatbot-chip');
+        if (!chip) return;
+        const prompt = chip.getAttribute('data-prompt') || chip.textContent;
+        sendUserMessage(prompt);
+      });
+    }
+
+    messagesEl.addEventListener('click', (e) => {
+      const actionLink = e.target.closest('a.chatbot-action-link[href^="#"]');
+      if (actionLink && window.innerWidth <= 640) {
+        setOpen(false);
+      }
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendUserMessage(chatInput.value);
+    });
+
+    chatInput.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 96) + 'px';
+    });
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendUserMessage(chatInput.value);
+      }
+    });
+  };
+
+  initChatbot();
 })();

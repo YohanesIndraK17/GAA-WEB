@@ -73,6 +73,8 @@
     </div>
   </footer>
 
+<?php include __DIR__ . '/chatbot.php'; ?>
+
   <script src="script.js"></script>
 </body>
 </html>

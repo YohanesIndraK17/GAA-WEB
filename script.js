@@ -300,14 +300,14 @@
 
     const rand = (min, max) => Math.random() * (max - min) + min;
 
-    const spawn = (x, y, count) => {
+    const spawn = (x, y, count, initialVy) => {
       for (let i = 0; i < count; i++) {
         if (particles.length >= maxParticles) particles.shift();
         particles.push({
           x: x + rand(-10, 10),
           y: y + rand(-10, 10),
           vx: rand(-0.6, 0.6),
-          vy: rand(0.3, 1.2),
+          vy: typeof initialVy === 'number' ? initialVy : rand(0.3, 1.2),
           r: rand(1.5, 4.2),
           life: rand(55, 95),
           maxLife: 0, // set below
@@ -365,16 +365,29 @@
 
     window.addEventListener('scroll', () => {
       const currentY = window.scrollY || 0;
-      const scrollDelta = Math.abs(currentY - lastScrollY);
+      const rawDelta = currentY - lastScrollY;
       lastScrollY = currentY;
 
-      if (scrollDelta < 4) return;
+      if (Math.abs(rawDelta) < 2) return;
+
+      // Scroll down (rawDelta > 0) -> snow moves up; scroll up (rawDelta < 0) -> snow moves down
+      const step = Math.max(-45, Math.min(45, rawDelta));
+      const shiftY = -step * 0.55;
+      const kickVy = Math.max(-1.6, Math.min(1.6, -step * 0.04));
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].y += shiftY;
+        particles[i].vy = Math.max(-2.6, Math.min(2.6, particles[i].vy * 0.8 + kickVy));
+      }
+
+      if (Math.abs(rawDelta) < 4) return;
 
       const now = performance.now();
       if (now - lastSpawn > 45) {
         const sx = hasMoved ? lastX : w * 0.5;
         const sy = hasMoved ? lastY : h * 0.35;
-        spawn(sx, sy, 1);
+        const initialVy = rawDelta > 0 ? rand(-1.9, -0.8) : rand(0.9, 2.0);
+        spawn(sx, sy, 1, initialVy);
         lastSpawn = now;
       }
     }, { passive: true });
@@ -397,7 +410,7 @@
         const t = Math.max(p.life / p.maxLife, 0);
         const a = p.alpha * t;
 
-        if (p.life <= 0 || p.y > h + 20 || p.x < -30 || p.x > w + 30) {
+        if (p.life <= 0 || p.y > h + 20 || p.y < -60 || p.x < -30 || p.x > w + 30) {
           particles.splice(i, 1);
           continue;
         }

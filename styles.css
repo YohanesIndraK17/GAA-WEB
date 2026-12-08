@@ -2525,12 +2525,23 @@ table {
 
 @media (max-width: 540px) {
   .container {
-    width: min(100% - 24px, var(--max-w));
+    width: min(100% - 28px, var(--max-w));
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .hero {
     padding-top: 100px;
     padding-bottom: 32px;
+  }
+
+  .hero-copy {
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .hero-eyebrow {
+    justify-content: center;
   }
 
   .hero-title-top,
@@ -2543,6 +2554,8 @@ table {
     font-size: 15px;
     line-height: 1.7;
     margin-top: 16px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .hero-actions {
@@ -2560,10 +2573,12 @@ table {
   .hero-stats {
     margin-top: 28px;
     gap: 12px;
+    justify-content: center;
   }
 
   .stat {
     text-align: center;
+    flex: 0 1 auto;
   }
 
   .stat-value {
@@ -2580,6 +2595,15 @@ table {
 
   .section-head {
     margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .section-head-row {
+    text-align: center;
+  }
+
+  .section-head-row > div {
+    max-width: 100%;
   }
 
   .section-title {
@@ -2588,15 +2612,33 @@ table {
 
   .section-lead {
     font-size: 14px;
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 100%;
+  }
+
+  .section-lead-side {
+    text-align: center;
+    margin-top: 16px;
   }
 
   .eyebrow {
     font-size: 12px;
+    justify-content: center;
+  }
+
+  .eyebrow-center {
+    justify-content: center;
   }
 
   .btn {
     min-height: 50px;
     padding: 15px 20px;
+  }
+
+  .about-content {
+    text-align: center;
   }
 
   .about-pillars {
@@ -2605,6 +2647,11 @@ table {
 
   .pillar {
     padding: 18px 16px;
+    text-align: center;
+  }
+
+  .pillar-icon {
+    margin: 0 auto 12px;
   }
 
   .ribbon-item {
@@ -2642,8 +2689,17 @@ table {
     font-size: 22px;
   }
 
+  .sustain-intro {
+    text-align: center;
+  }
+
   .sustain-highlight {
     padding: 18px 16px;
+    text-align: center;
+  }
+
+  .sustain-highlight-icon {
+    margin: 0 auto 12px;
   }
 
   .sustain-card {
@@ -2683,6 +2739,15 @@ table {
 
   .trust-item {
     padding: 16px 14px;
+    text-align: center;
+  }
+
+  .trust-icon {
+    margin: 0 auto 10px;
+  }
+
+  .contact-intro {
+    text-align: center;
   }
 
   .contact-cards {
@@ -2691,15 +2756,26 @@ table {
 
   .contact-card {
     padding: 16px 14px;
+    text-align: center;
+  }
+
+  .contact-card-icon {
+    margin: 0 auto 12px;
   }
 
   .contact-socials {
     gap: 10px;
+    justify-content: center;
   }
 
   .social-btn {
     min-width: 50px;
     min-height: 50px;
+  }
+
+  .social-hint {
+    width: 100%;
+    text-align: center;
   }
 
   .contact-form-wrap {
@@ -2708,10 +2784,12 @@ table {
 
   .contact-form-title {
     font-size: 20px;
+    text-align: center;
   }
 
   .contact-form-sub {
     font-size: 14px;
+    text-align: center;
   }
 
   .field-input {

@@ -285,6 +285,7 @@
     let lastX = 0;
     let lastY = 0;
     let hasMoved = false;
+    let lastScrollY = window.scrollY || 0;
 
     const resize = () => {
       w = window.innerWidth;
@@ -351,6 +352,30 @@
       if (e.touches && e.touches.length > 0) {
         const t = e.touches[0];
         handleMove(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('wheel', (e) => {
+      if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        hasMoved = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      const currentY = window.scrollY || 0;
+      const scrollDelta = Math.abs(currentY - lastScrollY);
+      lastScrollY = currentY;
+
+      if (scrollDelta < 4) return;
+
+      const now = performance.now();
+      if (now - lastSpawn > 45) {
+        const sx = hasMoved ? lastX : w * 0.5;
+        const sy = hasMoved ? lastY : h * 0.35;
+        spawn(sx, sy, 1);
+        lastSpawn = now;
       }
     }, { passive: true });
 

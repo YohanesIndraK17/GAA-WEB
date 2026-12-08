@@ -1,0 +1,76 @@
+<!-- About -->
+    <section class="section section-about" id="about" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="section-split">
+          <div class="about-media reveal">
+            <div class="about-media-frame glass-panel">
+              <img src="images/company.jpg" alt="Sheet metal manufacturing at PT. Gilang Arthajaya Abadi" class="about-image" loading="lazy" decoding="async" width="1024" height="576" />
+              <div class="about-badge glass-card">
+                <span class="about-badge-number">08<span class="about-badge-plus">+</span></span>
+                <span class="about-badge-text">Years of<br/>dedication</span>
+              </div>
+            </div>
+            <div class="about-orbit" aria-hidden="true">
+              <span class="orbit-dot"></span>
+            </div>
+          </div>
+
+          <div class="about-content reveal">
+            <p class="eyebrow"><span class="eyebrow-line"></span><span>About Us</span></p>
+            <h2 class="section-title" id="about-heading">Built on experience.<br/><span class="text-liquid">Driven by precision.</span></h2>
+            <p class="section-lead">
+              PT. Gilang Arthajaya Abadi is a highly experienced sheet metal work provider.
+              We deliver engineering solutions to our valuable customers with a focus on quality,
+              speed, and reliability.
+            </p>
+            <p class="body-text">
+              Established in January 2017, PT. Gilang Arthajaya Abadi caters dynamic, fast, competitive,
+              and high-quality service fit to our customer demand. Built by experienced entrepreneurs who
+              have proven to be successful in developing sheet metal business including marketing display,
+              racking, electrical enclosure, design interior, and also customized products.
+            </p>
+
+            <div class="about-pillars">
+              <div class="pillar glass-card">
+                <div class="pillar-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.6"/></svg>
+                </div>
+                <div>
+                  <h3 class="pillar-title">Our Vision</h3>
+                  <p class="pillar-text">To be the most trusted and advanced sheet metal company in Indonesia, manufacturing high quality products, providing service and solution on a cost efficient basis to exceed our customer expectation.</p>
+                </div>
+              </div>
+              <div class="pillar glass-card">
+                <div class="pillar-icon pillar-icon--mint">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 14.9 8.3 21 9.3l-4.5 4.3 1.1 6.1L12 16.9 6.4 19.7l1.1-6.1L3 9.3l6.1-1L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="pillar-title">Our Mission</h3>
+                  <p class="pillar-text">To be the most innovative and advanced sheet metal company in Indonesia.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities ribbon -->
+    <div class="ribbon" aria-label="Capabilities">
+      <div class="ribbon-track">
+        <span class="ribbon-item"><span class="ribbon-star"></span>Sheet Metal Fabrication</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Engineering Solutions</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Marketing Display</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Racking Systems</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Electrical Enclosure</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Design Interior</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Customized Products</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Sheet Metal Fabrication</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Engineering Solutions</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Marketing Display</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Racking Systems</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Electrical Enclosure</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Design Interior</span>
+        <span class="ribbon-item"><span class="ribbon-star"></span>Customized Products</span>
+      </div>
+    </div>

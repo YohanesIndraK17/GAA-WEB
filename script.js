@@ -870,4 +870,540 @@
   };
 
   initChatbot();
+
+  /* ---------- Secret 3x Logo Click -> Admin Auth & Content Editor ---------- */
+  const initAdminDashboard = () => {
+    const brandLink = document.querySelector('.site-header .brand');
+    const overlay = document.getElementById('admin-overlay');
+    const backdrop = document.getElementById('admin-backdrop');
+    const authModal = document.getElementById('admin-auth-modal');
+    const dashModal = document.getElementById('admin-dash-modal');
+    const authCloseBtn = document.getElementById('admin-auth-close');
+    const dashCloseBtn = document.getElementById('admin-dash-close');
+    const previewCloseBtn = document.getElementById('admin-preview-close');
+
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const loginForm = document.getElementById('admin-login-form');
+    const registerForm = document.getElementById('admin-register-form');
+    const authNotice = document.getElementById('admin-auth-notice');
+
+    const activeUserEl = document.getElementById('admin-active-user');
+    const secTabs = document.getElementById('admin-sec-tabs');
+    const editorForm = document.getElementById('admin-editor-form');
+    const saveBtn = document.getElementById('admin-save-btn');
+    const resetBtn = document.getElementById('admin-reset-btn');
+    const logoutBtn = document.getElementById('admin-logout-btn');
+    const exportBtn = document.getElementById('admin-export-btn');
+    const importBtn = document.getElementById('admin-import-btn');
+    const importFile = document.getElementById('admin-import-file');
+    const saveStatus = document.getElementById('admin-save-status');
+
+    if (!brandLink || !overlay || !authModal || !dashModal || !editorForm) return;
+
+    const USERS_KEY = 'gaa_admin_users_v1';
+    const SESSION_KEY = 'gaa_admin_session_v1';
+    const CONTENT_KEY = 'gaa_site_content_v1';
+    const MULTILINE_HTML_KEYS = new Set(['about.badgeText', 'products.ctaTitle', 'footer.tagline']);
+
+    const escapeHtml = (str) => String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const toBrHtml = (text) => escapeHtml(text).replace(/\r?\n/g, '<br/>');
+
+    const fromBrHtml = (html) => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = (html || '').replace(/<br\s*\/?>/gi, '\n');
+      return (tmp.textContent || '').trim();
+    };
+
+    /* ----- Default CMS content snapshot from initial DOM ----- */
+    const defaultContent = {};
+
+    const captureDefaults = () => {
+      document.querySelectorAll('[data-cms]').forEach((el) => {
+        const key = el.getAttribute('data-cms');
+        if (!key) return;
+        if (MULTILINE_HTML_KEYS.has(key)) {
+          defaultContent[key] = fromBrHtml(el.innerHTML);
+        } else {
+          defaultContent[key] = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+      });
+
+      document.querySelectorAll('[data-cms-href]').forEach((el) => {
+        const key = el.getAttribute('data-cms-href');
+        if (!key) return;
+        defaultContent[key] = el.getAttribute('href') || '';
+      });
+
+      const ribbonTrack = document.getElementById('ribbon-track');
+      if (ribbonTrack) {
+        const items = Array.from(ribbonTrack.querySelectorAll('.ribbon-item'))
+          .map((item) => (item.textContent || '').trim())
+          .filter(Boolean);
+        const half = items.length >= 2 && items.length % 2 === 0
+          ? items.slice(0, items.length / 2)
+          : items;
+        defaultContent['ribbon.items'] = half.join(', ');
+      }
+    };
+
+    const loadSavedContent = () => {
+      try {
+        const raw = localStorage.getItem(CONTENT_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    };
+
+    const saveContentMap = (data) => {
+      localStorage.setItem(CONTENT_KEY, JSON.stringify(data));
+    };
+
+    const applyContentToPage = (contentMap) => {
+      const merged = { ...defaultContent, ...(contentMap || {}) };
+
+      document.querySelectorAll('[data-cms]').forEach((el) => {
+        const key = el.getAttribute('data-cms');
+        if (!key || !(key in merged)) return;
+        const val = String(merged[key] ?? '');
+
+        if (MULTILINE_HTML_KEYS.has(key)) {
+          el.innerHTML = toBrHtml(val);
+        } else {
+          el.textContent = val;
+        }
+
+        if (key === 'contact.email' || key === 'footer.ctaEmail') {
+          const anchor = el.tagName === 'A' ? el : el.closest('a');
+          if (anchor && val.includes('@')) {
+            anchor.setAttribute('href', 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(val.trim()));
+          }
+        }
+
+        if (key === 'contact.phoneMain') {
+          const cleanDigits = val.replace(/[^+\d]/g, '');
+          if (cleanDigits) el.setAttribute('href', 'tel:' + cleanDigits);
+        }
+      });
+
+      document.querySelectorAll('[data-cms-href]').forEach((el) => {
+        const key = el.getAttribute('data-cms-href');
+        if (!key || !(key in merged)) return;
+        const url = String(merged[key] || '').trim();
+        if (/^https?:\/\//i.test(url)) {
+          el.setAttribute('href', url);
+        }
+      });
+
+      if ('ribbon.items' in merged) {
+        const ribbonTrack = document.getElementById('ribbon-track');
+        if (ribbonTrack) {
+          const list = String(merged['ribbon.items'])
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (list.length > 0) {
+            const doubled = list.concat(list);
+            ribbonTrack.innerHTML = doubled
+              .map((label) => `<span class="ribbon-item"><span class="ribbon-star"></span>${escapeHtml(label)}</span>`)
+              .join('');
+          }
+        }
+      }
+    };
+
+    captureDefaults();
+    applyContentToPage(loadSavedContent());
+
+    /* ----- Auth helpers ----- */
+    const getUsers = () => {
+      try {
+        const raw = localStorage.getItem(USERS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    };
+
+    const saveUsers = (users) => {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    };
+
+    const getSession = () => {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.username) return null;
+        const exists = getUsers().some((u) => u.username.toLowerCase() === parsed.username.toLowerCase());
+        return exists ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const setSession = (username) => {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ username, loggedInAt: Date.now() }));
+    };
+
+    const clearSession = () => {
+      sessionStorage.removeItem(SESSION_KEY);
+    };
+
+    const randomSalt = () => {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(12);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    };
+
+    const hashPassword = async (password, salt) => {
+      const payload = `${salt}:${password}`;
+      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const data = new TextEncoder().encode(payload);
+        const buf = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Deterministic fallback for non-secure contexts
+      let h1 = 0x811c9dc5;
+      let h2 = 0xdeadbeef;
+      for (let i = 0; i < payload.length; i++) {
+        const c = payload.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2 ^ c, 2654435761);
+      }
+      return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+    };
+
+    /* ----- UI state helpers ----- */
+    const showNotice = (msg, type = 'info') => {
+      if (!authNotice) return;
+      if (!msg) {
+        authNotice.textContent = '';
+        authNotice.className = 'admin-auth-notice';
+        return;
+      }
+      authNotice.textContent = msg;
+      authNotice.className = `admin-auth-notice show ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
+    };
+
+    const switchAuthTab = (tabName) => {
+      const isLogin = tabName === 'login';
+      if (tabLogin && tabRegister) {
+        tabLogin.classList.toggle('active', isLogin);
+        tabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
+        tabRegister.classList.toggle('active', !isLogin);
+        tabRegister.setAttribute('aria-selected', !isLogin ? 'true' : 'false');
+      }
+      if (loginForm) loginForm.hidden = !isLogin;
+      if (registerForm) registerForm.hidden = isLogin;
+    };
+
+    const populateEditorFields = () => {
+      const current = { ...defaultContent, ...loadSavedContent() };
+      editorForm.querySelectorAll('[data-key]').forEach((input) => {
+        const key = input.getAttribute('data-key');
+        if (!key) return;
+        input.value = current[key] ?? '';
+      });
+    };
+
+    const closeAllModals = () => {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      authModal.hidden = true;
+      dashModal.hidden = true;
+      document.body.classList.remove('admin-open');
+    };
+
+    const openAuthModal = () => {
+      const users = getUsers();
+      dashModal.hidden = true;
+      authModal.hidden = false;
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('admin-open');
+
+      if (users.length === 0) {
+        switchAuthTab('register');
+        showNotice('Belum ada akun admin terdaftar. Silakan buat username dan password terlebih dahulu.', 'info');
+        setTimeout(() => document.getElementById('reg-username')?.focus(), 80);
+      } else {
+        switchAuthTab('login');
+        showNotice('Masukkan username dan password untuk masuk ke Dashboard Admin.', 'info');
+        setTimeout(() => document.getElementById('login-username')?.focus(), 80);
+      }
+    };
+
+    const openDashboard = (username) => {
+      authModal.hidden = true;
+      dashModal.hidden = false;
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('admin-open');
+      if (activeUserEl) activeUserEl.textContent = username || 'admin';
+      if (saveStatus) saveStatus.textContent = '';
+      populateEditorFields();
+    };
+
+    const openAdminEntry = () => {
+      const session = getSession();
+      if (session) {
+        openDashboard(session.username);
+      } else {
+        openAuthModal();
+      }
+    };
+
+    /* ----- 3x Click Trigger on Top GAA Logo ----- */
+    let logoClicks = 0;
+    let logoClickTimer = null;
+
+    brandLink.addEventListener('click', (e) => {
+      logoClicks += 1;
+      window.clearTimeout(logoClickTimer);
+
+      if (logoClicks >= 3) {
+        e.preventDefault();
+        e.stopPropagation();
+        logoClicks = 0;
+        openAdminEntry();
+        return;
+      }
+
+      logoClickTimer = window.setTimeout(() => {
+        logoClicks = 0;
+      }, 1100);
+    }, true);
+
+    /* ----- Auth Events ----- */
+    if (tabLogin) {
+      tabLogin.addEventListener('click', () => {
+        switchAuthTab('login');
+        if (getUsers().length === 0) {
+          showNotice('Belum ada akun admin. Silakan daftar di tab Daftar Akun terlebih dahulu.', 'info');
+        } else {
+          showNotice('');
+        }
+      });
+    }
+
+    if (tabRegister) {
+      tabRegister.addEventListener('click', () => {
+        switchAuthTab('register');
+        showNotice('Buat username & password baru untuk mengakses Dashboard Admin.', 'info');
+      });
+    }
+
+    authModal.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-pass');
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Tutup' : 'Lihat';
+      });
+    });
+
+    if (registerForm) {
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = (document.getElementById('reg-username')?.value || '').trim();
+        const password = document.getElementById('reg-password')?.value || '';
+        const confirm = document.getElementById('reg-confirm')?.value || '';
+
+        if (!/^[a-zA-Z0-9._-]{3,32}$/.test(username)) {
+          showNotice('Username minimal 3 karakter (hanya huruf, angka, titik, garis bawah, atau tanda hubung).', 'error');
+          document.getElementById('reg-username')?.focus();
+          return;
+        }
+        if (password.length < 6) {
+          showNotice('Password minimal 6 karakter.', 'error');
+          document.getElementById('reg-password')?.focus();
+          return;
+        }
+        if (password !== confirm) {
+          showNotice('Konfirmasi password tidak cocok.', 'error');
+          document.getElementById('reg-confirm')?.focus();
+          return;
+        }
+
+        const users = getUsers();
+        if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+          showNotice('Username sudah terdaftar. Silakan gunakan username lain atau langsung Masuk.', 'error');
+          return;
+        }
+
+        const salt = randomSalt();
+        const hash = await hashPassword(password, salt);
+        users.push({ username, salt, hash, createdAt: Date.now() });
+        saveUsers(users);
+
+        registerForm.reset();
+        switchAuthTab('login');
+        const loginUserInput = document.getElementById('login-username');
+        const loginPassInput = document.getElementById('login-password');
+        if (loginUserInput) loginUserInput.value = username;
+        showNotice('Pendaftaran berhasil! Silakan masukkan password Anda untuk masuk ke Dashboard.', 'success');
+        loginPassInput?.focus();
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const users = getUsers();
+        if (users.length === 0) {
+          switchAuthTab('register');
+          showNotice('Belum ada akun terdaftar. Anda harus mendaftar username & password terlebih dahulu.', 'error');
+          return;
+        }
+
+        const username = (document.getElementById('login-username')?.value || '').trim();
+        const password = document.getElementById('login-password')?.value || '';
+
+        if (!username || !password) {
+          showNotice('Harap isi username dan password.', 'error');
+          return;
+        }
+
+        const matched = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
+        if (!matched) {
+          showNotice('Username tidak ditemukan. Periksa kembali atau daftar akun baru.', 'error');
+          return;
+        }
+
+        const inputHash = await hashPassword(password, matched.salt);
+        if (inputHash !== matched.hash) {
+          showNotice('Password salah. Silakan coba lagi.', 'error');
+          return;
+        }
+
+        loginForm.reset();
+        showNotice('');
+        setSession(matched.username);
+        openDashboard(matched.username);
+      });
+    }
+
+    /* ----- Dashboard Events ----- */
+    if (secTabs) {
+      secTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.admin-sec-tab');
+        if (!btn) return;
+        const sec = btn.getAttribute('data-sec');
+        if (!sec) return;
+
+        secTabs.querySelectorAll('.admin-sec-tab').forEach((t) => {
+          t.classList.toggle('active', t === btn);
+        });
+        editorForm.querySelectorAll('.admin-sec-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.getAttribute('data-sec-panel') === sec);
+        });
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const updated = {};
+        editorForm.querySelectorAll('[data-key]').forEach((input) => {
+          const key = input.getAttribute('data-key');
+          if (!key) return;
+          updated[key] = input.value;
+        });
+        saveContentMap(updated);
+        applyContentToPage(updated);
+        if (saveStatus) {
+          saveStatus.textContent = 'Perubahan berhasil disimpan & diterapkan ke halaman!';
+        }
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        if (!window.confirm('Kembalikan seluruh teks halaman ke konten asli bawaan?')) return;
+        localStorage.removeItem(CONTENT_KEY);
+        applyContentToPage(defaultContent);
+        populateEditorFields();
+        if (saveStatus) {
+          saveStatus.textContent = 'Semua konten telah dikembalikan ke pengaturan awal.';
+        }
+      });
+    }
+
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const data = { ...defaultContent, ...loadSavedContent() };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gaa-website-content.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        if (saveStatus) saveStatus.textContent = 'File backup JSON berhasil diunduh.';
+      });
+    }
+
+    if (importBtn && importFile) {
+      importBtn.addEventListener('click', () => importFile.click());
+      importFile.addEventListener('change', () => {
+        const file = importFile.files && importFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+              throw new Error('Format JSON tidak valid');
+            }
+            saveContentMap(parsed);
+            applyContentToPage(parsed);
+            populateEditorFields();
+            if (saveStatus) saveStatus.textContent = 'Konten berhasil di-import dan diterapkan!';
+          } catch (_) {
+            if (saveStatus) saveStatus.textContent = 'Gagal membaca file JSON. Pastikan format valid.';
+          }
+          importFile.value = '';
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        clearSession();
+        openAuthModal();
+        showNotice('Anda telah keluar dari Dashboard Admin.', 'info');
+      });
+    }
+
+    [authCloseBtn, dashCloseBtn, previewCloseBtn, backdrop].forEach((el) => {
+      if (el) el.addEventListener('click', closeAllModals);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) {
+        closeAllModals();
+      }
+    });
+  };
+
+  initAdminDashboard();
 })();

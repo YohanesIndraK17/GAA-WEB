@@ -3,10 +3,10 @@
       <div class="container">
         <div class="section-head section-head-row reveal">
           <div>
-            <p class="eyebrow"><span class="eyebrow-line"></span><span>Equipments &amp; Facilities</span></p>
-            <h2 class="section-title" id="facilities-heading">Powered by <span class="text-liquid">advanced technology.</span></h2>
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-cms="facilities.eyebrow">Equipments &amp; Facilities</span></p>
+            <h2 class="section-title" id="facilities-heading"><span data-cms="facilities.titlePrefix">Powered by </span><span class="text-liquid" data-cms="facilities.titleHighlight">advanced technology.</span></h2>
           </div>
-          <p class="section-lead section-lead-side">
+          <p class="section-lead section-lead-side" data-cms="facilities.lead">
             Our production is supported by world-class TRUMPF machinery and an integrated powder coating line,
             enabling precision, consistency, and efficiency at every step.
           </p>
@@ -21,8 +21,8 @@
             <div class="facility-body">
               <p class="facility-index">01</p>
               <div>
-                <h3 class="facility-name">TRUMPF TruPunch 5000</h3>
-                <p class="facility-desc">High-speed punching for complex sheet metal components with outstanding accuracy.</p>
+                <h3 class="facility-name" data-cms="facilities.item1Name">TRUMPF TruPunch 5000</h3>
+                <p class="facility-desc" data-cms="facilities.item1Desc">High-speed punching for complex sheet metal components with outstanding accuracy.</p>
               </div>
             </div>
           </article>
@@ -35,8 +35,8 @@
             <div class="facility-body">
               <p class="facility-index">02</p>
               <div>
-                <h3 class="facility-name">TRUMPF TruLaser 3030</h3>
-                <p class="facility-desc">Precision laser cutting delivering clean edges and flexible material processing.</p>
+                <h3 class="facility-name" data-cms="facilities.item2Name">TRUMPF TruLaser 3030</h3>
+                <p class="facility-desc" data-cms="facilities.item2Desc">Precision laser cutting delivering clean edges and flexible material processing.</p>
               </div>
             </div>
           </article>
@@ -49,8 +49,8 @@
             <div class="facility-body">
               <p class="facility-index">03</p>
               <div>
-                <h3 class="facility-name">TRUMPF TruBend 3066</h3>
-                <p class="facility-desc">Reliable bending performance for precise angles and consistent part quality.</p>
+                <h3 class="facility-name" data-cms="facilities.item3Name">TRUMPF TruBend 3066</h3>
+                <p class="facility-desc" data-cms="facilities.item3Desc">Reliable bending performance for precise angles and consistent part quality.</p>
               </div>
             </div>
           </article>
@@ -63,8 +63,8 @@
             <div class="facility-body">
               <p class="facility-index">04</p>
               <div>
-                <h3 class="facility-name">TRUMPF TruBend 3100</h3>
-                <p class="facility-desc">Versatile bending capability for a wide range of dimensions and applications.</p>
+                <h3 class="facility-name" data-cms="facilities.item4Name">TRUMPF TruBend 3100</h3>
+                <p class="facility-desc" data-cms="facilities.item4Desc">Versatile bending capability for a wide range of dimensions and applications.</p>
               </div>
             </div>
           </article>
@@ -77,8 +77,8 @@
             <div class="facility-body">
               <p class="facility-index">05</p>
               <div>
-                <h3 class="facility-name">TruTops Software</h3>
-                <p class="facility-desc">Integrated programming and production workflow for efficient, transparent operations.</p>
+                <h3 class="facility-name" data-cms="facilities.item5Name">TruTops Software</h3>
+                <p class="facility-desc" data-cms="facilities.item5Desc">Integrated programming and production workflow for efficient, transparent operations.</p>
               </div>
             </div>
           </article>
@@ -91,8 +91,8 @@
             <div class="facility-body">
               <p class="facility-index">06</p>
               <div>
-                <h3 class="facility-name">Powder Coating Line</h3>
-                <p class="facility-desc">Durable, high-quality finishing that protects and elevates every product.</p>
+                <h3 class="facility-name" data-cms="facilities.item6Name">Powder Coating Line</h3>
+                <p class="facility-desc" data-cms="facilities.item6Desc">Durable, high-quality finishing that protects and elevates every product.</p>
               </div>
             </div>
           </article>

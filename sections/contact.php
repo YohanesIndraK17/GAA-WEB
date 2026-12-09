@@ -3,9 +3,9 @@
       <div class="container">
         <div class="contact-layout">
           <div class="contact-intro reveal">
-            <p class="eyebrow"><span class="eyebrow-line"></span><span>Contact Us</span></p>
-            <h2 class="section-title" id="contact-heading">Let's build something <span class="text-liquid">remarkable.</span></h2>
-            <p class="section-lead">
+            <p class="eyebrow"><span class="eyebrow-line"></span><span data-cms="contact.eyebrow">Contact Us</span></p>
+            <h2 class="section-title" id="contact-heading"><span data-cms="contact.titlePrefix">Let's build something </span><span class="text-liquid" data-cms="contact.titleHighlight">remarkable.</span></h2>
+            <p class="section-lead" data-cms="contact.lead">
               Have a project in mind or need a reliable sheet metal partner?
               Reach out and our team will be happy to help.
             </p>
@@ -18,8 +18,8 @@
                 <div>
                   <p class="contact-card-label">Cikarang Plant</p>
                   <p class="contact-card-value">
-                    <a class="contact-link contact-link--map" href="https://maps.app.goo.gl/MCCpma5KpFidb746A" target="_blank" rel="noopener noreferrer" aria-label="Buka Cikarang Plant di Google Maps">
-                      Jl. Sungkai Blok F25-09H, Kawasan Industri Delta Silicon 3, Lippo Cikarang, Bekasi 17550
+                    <a class="contact-link contact-link--map" href="https://maps.app.goo.gl/MCCpma5KpFidb746A" target="_blank" rel="noopener noreferrer" aria-label="Buka Cikarang Plant di Google Maps" data-cms-href="contact.cikarangMap">
+                      <span data-cms="contact.cikarangAddress">Jl. Sungkai Blok F25-09H, Kawasan Industri Delta Silicon 3, Lippo Cikarang, Bekasi 17550</span>
                       <span class="map-link-hint" aria-hidden="true">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       </span>
@@ -35,8 +35,8 @@
                 <div>
                   <p class="contact-card-label">Cibitung Plant</p>
                   <p class="contact-card-value">
-                    <a class="contact-link contact-link--map" href="https://maps.app.goo.gl/crf8iwnoeDY9LgsDA" target="_blank" rel="noopener noreferrer" aria-label="Buka Cibitung Plant di Google Maps">
-                      Jl. Raya Imam Bonjol No.1, RT.007/RW.08, Sukadanau, Kec. Cikarang Barat, Kabupaten Bekasi, Jawa Barat 17843
+                    <a class="contact-link contact-link--map" href="https://maps.app.goo.gl/crf8iwnoeDY9LgsDA" target="_blank" rel="noopener noreferrer" aria-label="Buka Cibitung Plant di Google Maps" data-cms-href="contact.cibitungMap">
+                      <span data-cms="contact.cibitungAddress">Jl. Raya Imam Bonjol No.1, RT.007/RW.08, Sukadanau, Kec. Cikarang Barat, Kabupaten Bekasi, Jawa Barat 17843</span>
                       <span class="map-link-hint" aria-hidden="true">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                       </span>
@@ -51,7 +51,7 @@
                 </div>
                 <div>
                   <p class="contact-card-label">Phone</p>
-                  <p class="contact-card-value"><a class="contact-link" href="tel:+622189913178">+62 21 8991 3178</a> <span class="contact-sep">/</span> <a class="contact-link" href="tel:+622189913179">79</a></p>
+                  <p class="contact-card-value"><a class="contact-link" href="tel:+622189913178" data-cms="contact.phoneMain">+62 21 8991 3178</a> <span class="contact-sep">/</span> <a class="contact-link" href="tel:+622189913179" data-cms="contact.phoneAlt">79</a></p>
                 </div>
               </div>
 
@@ -61,7 +61,7 @@
                 </div>
                 <div>
                   <p class="contact-card-label">Contact</p>
-                  <p class="contact-card-value"><a class="contact-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=sales@gilangarthajaya.co.id" target="_blank" rel="noopener noreferrer">sales@gilangarthajaya.co.id</a></p>
+                  <p class="contact-card-value"><a class="contact-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=sales@gilangarthajaya.co.id" target="_blank" rel="noopener noreferrer" data-cms="contact.email">sales@gilangarthajaya.co.id</a></p>
                 </div>
               </div>
             </div>
@@ -79,8 +79,8 @@
 
           <div class="contact-form-wrap glass-panel reveal">
             <div class="contact-form-head">
-              <p class="contact-form-title">Send us a message</p>
-              <p class="contact-form-sub">Tell us about your project and we'll get back to you.</p>
+              <p class="contact-form-title" data-cms="contact.formTitle">Send us a message</p>
+              <p class="contact-form-sub" data-cms="contact.formSub">Tell us about your project and we'll get back to you.</p>
             </div>
             <form class="contact-form" id="contact-form" novalidate>
               <div class="form-row">

@@ -899,11 +899,36 @@
     const importFile = document.getElementById('admin-import-file');
     const saveStatus = document.getElementById('admin-save-status');
 
+    // Image editor refs
+    const imageEditorModal = document.getElementById('admin-image-editor-modal');
+    const imageEditorClose = document.getElementById('admin-image-editor-close');
+    const imageEditorName = document.getElementById('admin-image-editor-name');
+    const imageEditorCanvas = document.getElementById('admin-image-editor-canvas');
+    const imageEditorStage = document.getElementById('admin-image-editor-stage');
+    const imageEditorStatus = document.getElementById('admin-image-editor-status');
+    const imgEditAspect = document.getElementById('img-edit-aspect');
+    const imgEditZoom = document.getElementById('img-edit-zoom');
+    const imgEditBright = document.getElementById('img-edit-bright');
+    const imgEditContrast = document.getElementById('img-edit-contrast');
+    const imgEditSat = document.getElementById('img-edit-sat');
+    const imgEditZoomVal = document.getElementById('img-edit-zoom-val');
+    const imgEditBrightVal = document.getElementById('img-edit-bright-val');
+    const imgEditContrastVal = document.getElementById('img-edit-contrast-val');
+    const imgEditSatVal = document.getElementById('img-edit-sat-val');
+    const imgEditRotLeft = document.getElementById('img-edit-rot-left');
+    const imgEditRotRight = document.getElementById('img-edit-rot-right');
+    const imgEditFlipH = document.getElementById('img-edit-flip-h');
+    const imgEditFlipV = document.getElementById('img-edit-flip-v');
+    const imgEditReset = document.getElementById('img-edit-reset');
+    const imgEditCancel = document.getElementById('img-edit-cancel');
+    const imgEditApply = document.getElementById('img-edit-apply');
+
     if (!brandLink || !overlay || !authModal || !dashModal || !editorForm) return;
 
     const USERS_KEY = 'gaa_admin_users_v1';
     const SESSION_KEY = 'gaa_admin_session_v1';
     const CONTENT_KEY = 'gaa_site_content_v1';
+    const IMAGES_KEY = 'gaa_site_images_v1';
     const MULTILINE_HTML_KEYS = new Set(['about.badgeText', 'products.ctaTitle', 'footer.tagline']);
 
     const escapeHtml = (str) => String(str)
@@ -923,6 +948,7 @@
 
     /* ----- Default CMS content snapshot from initial DOM ----- */
     const defaultContent = {};
+    const defaultImages = {};
 
     const captureDefaults = () => {
       document.querySelectorAll('[data-cms]').forEach((el) => {
@@ -939,6 +965,12 @@
         const key = el.getAttribute('data-cms-href');
         if (!key) return;
         defaultContent[key] = el.getAttribute('href') || '';
+      });
+
+      document.querySelectorAll('[data-cms-img]').forEach((el) => {
+        const key = el.getAttribute('data-cms-img');
+        if (!key) return;
+        defaultImages[key] = el.getAttribute('src') || '';
       });
 
       const ribbonTrack = document.getElementById('ribbon-track');
@@ -958,7 +990,7 @@
         const raw = localStorage.getItem(CONTENT_KEY);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === 'object' ? parsed : {};
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
       } catch (_) {
         return {};
       }
@@ -966,6 +998,28 @@
 
     const saveContentMap = (data) => {
       localStorage.setItem(CONTENT_KEY, JSON.stringify(data));
+    };
+
+    const loadSavedImages = () => {
+      try {
+        const raw = localStorage.getItem(IMAGES_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    };
+
+    const saveImagesMap = (data) => {
+      localStorage.setItem(IMAGES_KEY, JSON.stringify(data));
+    };
+
+    let imageMap = loadSavedImages();
+
+    const getImageSource = (key) => {
+      const val = imageMap && typeof imageMap[key] === 'string' ? imageMap[key] : '';
+      return val || defaultImages[key] || '';
     };
 
     const applyContentToPage = (contentMap) => {
@@ -1021,8 +1075,72 @@
       }
     };
 
+    const applyImagesToPage = (map) => {
+      const activeMap = map && typeof map === 'object' ? map : {};
+      document.querySelectorAll('[data-cms-img]').forEach((el) => {
+        const key = el.getAttribute('data-cms-img');
+        if (!key) return;
+        const src = (typeof activeMap[key] === 'string' && activeMap[key]) || defaultImages[key] || '';
+        if (src) el.setAttribute('src', src);
+      });
+    };
+
+    const refreshImagePreviews = () => {
+      editorForm.querySelectorAll('[data-img-preview]').forEach((img) => {
+        const key = img.getAttribute('data-img-preview');
+        if (!key) return;
+        const src = getImageSource(key);
+        if (src) img.setAttribute('src', src);
+      });
+      editorForm.querySelectorAll('[data-img-path]').forEach((el) => {
+        const key = el.getAttribute('data-img-path');
+        if (!key) return;
+        const src = getImageSource(key);
+        if (!src) {
+          el.textContent = '-';
+          return;
+        }
+        if (src.startsWith('data:image/')) {
+          const approxKb = Math.max(1, Math.round((src.length * 3) / 4 / 1024));
+          el.textContent = `Gambar kustom (tersimpan di browser, ~${approxKb} KB)`;
+        } else {
+          el.textContent = src;
+        }
+      });
+    };
+
+    const setStatus = (msg, isError) => {
+      if (!saveStatus) return;
+      saveStatus.textContent = msg || '';
+      saveStatus.style.color = isError ? '#ffb8b8' : '#b8f7dc';
+    };
+
+    const collectContentFromForm = () => {
+      const updated = {};
+      editorForm.querySelectorAll('[data-key]').forEach((input) => {
+        const key = input.getAttribute('data-key');
+        if (!key) return;
+        updated[key] = input.value;
+      });
+      return updated;
+    };
+
+    const persistImages = (showMsg) => {
+      try {
+        saveImagesMap(imageMap);
+        if (showMsg) setStatus(showMsg, false);
+        return true;
+      } catch (err) {
+        console.error('Gagal menyimpan gambar:', err);
+        setStatus('Gagal menyimpan gambar. Ukuran penyimpanan browser mungkin penuh. Coba gunakan gambar yang lebih kecil.', true);
+        return false;
+      }
+    };
+
     captureDefaults();
+    imageMap = { ...loadSavedImages() };
     applyContentToPage(loadSavedContent());
+    applyImagesToPage(imageMap);
 
     /* ----- Auth helpers ----- */
     const getUsers = () => {
@@ -1126,12 +1244,24 @@
       overlay.setAttribute('aria-hidden', 'true');
       authModal.hidden = true;
       dashModal.hidden = true;
+      if (imageEditorModal) imageEditorModal.hidden = true;
       document.body.classList.remove('admin-open');
+    };
+
+    const closeImageEditor = () => {
+      if (imageEditorModal) imageEditorModal.hidden = true;
+      if (dashModal) dashModal.hidden = false;
+      if (overlay) {
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+      document.body.classList.add('admin-open');
     };
 
     const openAuthModal = () => {
       const users = getUsers();
       dashModal.hidden = true;
+      if (imageEditorModal) imageEditorModal.hidden = true;
       authModal.hidden = false;
       overlay.classList.add('open');
       overlay.setAttribute('aria-hidden', 'false');
@@ -1150,13 +1280,15 @@
 
     const openDashboard = (username) => {
       authModal.hidden = true;
+      if (imageEditorModal) imageEditorModal.hidden = true;
       dashModal.hidden = false;
       overlay.classList.add('open');
       overlay.setAttribute('aria-hidden', 'false');
       document.body.classList.add('admin-open');
       if (activeUserEl) activeUserEl.textContent = username || 'admin';
-      if (saveStatus) saveStatus.textContent = '';
+      setStatus('', false);
       populateEditorFields();
+      refreshImagePreviews();
     };
 
     const openAdminEntry = () => {
@@ -1300,7 +1432,418 @@
       });
     }
 
-    /* ----- Dashboard Events ----- */
+    /* ----- Image Manager & Editor ----- */
+    const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      reader.readAsDataURL(file);
+    });
+
+    const loadImageElement = (src) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Gambar tidak bisa dimuat.'));
+      img.src = src;
+    });
+
+    const optimizeImageDataUrl = async (src, options = {}) => {
+      const maxDim = options.maxDim || 1600;
+      const mime = options.mime || 'image/jpeg';
+      const quality = options.quality || 0.86;
+      const img = await loadImageElement(src);
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (!w || !h) throw new Error('Dimensi gambar tidak valid.');
+
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const outW = Math.max(1, Math.round(w * scale));
+      const outH = Math.max(1, Math.round(h * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas tidak tersedia.');
+      if (mime === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outW, outH);
+      }
+      ctx.drawImage(img, 0, 0, outW, outH);
+      return canvas.toDataURL(mime, quality);
+    };
+
+    const pickOutputMime = (file, dataUrl) => {
+      const type = (file && file.type) || '';
+      const src = dataUrl || '';
+      if (type === 'image/png' || src.startsWith('data:image/png')) return 'image/png';
+      if (type === 'image/webp' || src.startsWith('data:image/webp')) return 'image/webp';
+      return 'image/jpeg';
+    };
+
+    const cssEscape = (value) => {
+      if (window.CSS && typeof window.CSS.escape === 'function') return window.CSS.escape(value);
+      return String(value).replace(/[^a-zA-Z0-9_\-]/g, (m) => '\\' + m);
+    };
+
+    const getImageLabel = (key) => {
+      const card = editorForm.querySelector(`[data-img-key="${cssEscape(key)}"]`);
+      const label = card ? card.querySelector('.admin-image-name') : null;
+      return label ? label.textContent.trim() : key;
+    };
+
+    const setImageForKey = async (key, dataUrl, statusMsg) => {
+      imageMap[key] = dataUrl;
+      applyImagesToPage(imageMap);
+      refreshImagePreviews();
+      const ok = persistImages(statusMsg || 'Gambar berhasil diperbarui dan disimpan.');
+      if (!ok) {
+        // Keep it applied in-memory for preview, but warn user it wasn't persisted.
+      }
+    };
+
+    const handleImageUpload = async (key, file) => {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        setStatus('File harus berupa gambar.', true);
+        return;
+      }
+      setStatus('Memproses gambar...', false);
+      try {
+        const rawDataUrl = await readFileAsDataURL(file);
+        const mime = pickOutputMime(file, rawDataUrl);
+        // Keep PNG/WebP as PNG to preserve transparency; JPEG for others.
+        const outputMime = mime === 'image/webp' ? 'image/png' : mime;
+        const optimized = await optimizeImageDataUrl(rawDataUrl, {
+          maxDim: 1600,
+          mime: outputMime,
+          quality: outputMime === 'image/jpeg' ? 0.86 : undefined
+        });
+        await setImageForKey(key, optimized, `Gambar "${getImageLabel(key)}" berhasil diupload dan diterapkan.`);
+      } catch (err) {
+        console.error(err);
+        setStatus('Gagal memproses gambar. Coba file lain.', true);
+      }
+    };
+
+    editorForm.addEventListener('change', (e) => {
+      const input = e.target.closest('[data-img-upload]');
+      if (!input) return;
+      const key = input.getAttribute('data-img-upload');
+      const file = input.files && input.files[0];
+      if (!key || !file) return;
+      handleImageUpload(key, file).finally(() => {
+        input.value = '';
+      });
+    });
+
+    editorForm.addEventListener('click', (e) => {
+      const resetBtnEl = e.target.closest('[data-img-reset]');
+      if (resetBtnEl) {
+        const key = resetBtnEl.getAttribute('data-img-reset');
+        if (!key) return;
+        if (!window.confirm(`Reset gambar "${getImageLabel(key)}" ke gambar asli bawaan?`)) return;
+        delete imageMap[key];
+        applyImagesToPage(imageMap);
+        refreshImagePreviews();
+        persistImages(`Gambar "${getImageLabel(key)}" dikembalikan ke default.`);
+        return;
+      }
+
+      const editBtnEl = e.target.closest('[data-img-edit]');
+      if (editBtnEl) {
+        const key = editBtnEl.getAttribute('data-img-edit');
+        if (!key) return;
+        openImageEditor(key);
+      }
+    });
+
+    /* ----- Image Editor ----- */
+    const editorState = {
+      key: '',
+      label: '',
+      sourceSrc: '',
+      image: null,
+      natW: 0,
+      natH: 0,
+      zoom: 100,
+      offsetX: 0,
+      offsetY: 0,
+      rotation: 0,
+      flipH: false,
+      flipV: false,
+      brightness: 100,
+      contrast: 100,
+      saturate: 100,
+      aspect: 'original',
+      dragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragOriginX: 0,
+      dragOriginY: 0
+    };
+
+    const getAspectRatioValue = () => {
+      const mode = editorState.aspect;
+      if (mode === 'original' || mode === 'free') {
+        const rot = ((editorState.rotation % 360) + 360) % 360;
+        const swapped = rot === 90 || rot === 270;
+        const w = swapped ? (editorState.natH || 1) : (editorState.natW || 1);
+        const h = swapped ? (editorState.natW || 1) : (editorState.natH || 1);
+        return w / h;
+      }
+      if (mode === '1:1') return 1;
+      if (mode === '4:3') return 4 / 3;
+      if (mode === '16:9') return 16 / 9;
+      if (mode === '3:4') return 3 / 4;
+      if (mode === '2:1') return 2 / 1;
+      return 4 / 3;
+    };
+
+    const getOutputSize = () => {
+      const ratio = getAspectRatioValue() || 1;
+      const maxW = 1400;
+      const maxH = 1400;
+      let w = maxW;
+      let h = Math.round(w / ratio);
+      if (h > maxH) {
+        h = maxH;
+        w = Math.round(h * ratio);
+      }
+      return { w: Math.max(1, w), h: Math.max(1, h) };
+    };
+
+    const clampEditorOffsets = () => {
+      // Soft clamp to avoid losing image completely
+      const { w, h } = getOutputSize();
+      const limitX = w;
+      const limitY = h;
+      editorState.offsetX = Math.max(-limitX, Math.min(limitX, editorState.offsetX));
+      editorState.offsetY = Math.max(-limitY, Math.min(limitY, editorState.offsetY));
+    };
+
+    const drawImageEditor = () => {
+      if (!imageEditorCanvas) return;
+      const ctx = imageEditorCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const { w, h } = getOutputSize();
+      if (imageEditorCanvas.width !== w || imageEditorCanvas.height !== h) {
+        imageEditorCanvas.width = w;
+        imageEditorCanvas.height = h;
+      }
+
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+
+      // Fill background for JPEG exports (transparent areas become white); keep PNG transparent.
+      const srcLower = String(editorState.sourceSrc || '').toLowerCase();
+      const isPngLike = srcLower.startsWith('data:image/png') || srcLower.endsWith('.png')
+        || srcLower.startsWith('data:image/webp') || srcLower.endsWith('.webp');
+      if (!isPngLike) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (!editorState.image) {
+        ctx.restore();
+        return;
+      }
+
+      const img = editorState.image;
+      const rot = ((editorState.rotation % 360) + 360) % 360;
+      const swapped = rot === 90 || rot === 270;
+      const srcW = editorState.natW || img.naturalWidth || 1;
+      const srcH = editorState.natH || img.naturalHeight || 1;
+      const fitW = swapped ? srcH : srcW;
+      const fitH = swapped ? srcW : srcH;
+      const baseScale = Math.max(w / fitW, h / fitH);
+      const scale = baseScale * (editorState.zoom / 100);
+
+      ctx.translate(w / 2 + editorState.offsetX, h / 2 + editorState.offsetY);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.scale(editorState.flipH ? -1 : 1, editorState.flipV ? -1 : 1);
+      ctx.filter = `brightness(${editorState.brightness}%) contrast(${editorState.contrast}%) saturate(${editorState.saturate}%)`;
+      ctx.drawImage(img, -srcW / 2, -srcH / 2, srcW, srcH);
+      ctx.restore();
+    };
+
+    const syncEditorControls = () => {
+      if (imgEditZoom) imgEditZoom.value = String(editorState.zoom);
+      if (imgEditBright) imgEditBright.value = String(editorState.brightness);
+      if (imgEditContrast) imgEditContrast.value = String(editorState.contrast);
+      if (imgEditSat) imgEditSat.value = String(editorState.saturate);
+      if (imgEditAspect) imgEditAspect.value = editorState.aspect;
+      if (imgEditZoomVal) imgEditZoomVal.textContent = `${editorState.zoom}%`;
+      if (imgEditBrightVal) imgEditBrightVal.textContent = `${editorState.brightness}%`;
+      if (imgEditContrastVal) imgEditContrastVal.textContent = `${editorState.contrast}%`;
+      if (imgEditSatVal) imgEditSatVal.textContent = `${editorState.saturate}%`;
+    };
+
+    const resetEditorAdjustments = () => {
+      editorState.zoom = 100;
+      editorState.offsetX = 0;
+      editorState.offsetY = 0;
+      editorState.rotation = 0;
+      editorState.flipH = false;
+      editorState.flipV = false;
+      editorState.brightness = 100;
+      editorState.contrast = 100;
+      editorState.saturate = 100;
+      editorState.aspect = 'original';
+      syncEditorControls();
+      drawImageEditor();
+    };
+
+    const openImageEditor = async (key) => {
+      const src = getImageSource(key);
+      if (!src) {
+        setStatus('Sumber gambar tidak ditemukan.', true);
+        return;
+      }
+
+      try {
+        setStatus('Membuka editor gambar...', false);
+        const img = await loadImageElement(src);
+        editorState.key = key;
+        editorState.label = getImageLabel(key);
+        editorState.sourceSrc = src;
+        editorState.image = img;
+        editorState.natW = img.naturalWidth || img.width || 1;
+        editorState.natH = img.naturalHeight || img.height || 1;
+        editorState.zoom = 100;
+        editorState.offsetX = 0;
+        editorState.offsetY = 0;
+        editorState.rotation = 0;
+        editorState.flipH = false;
+        editorState.flipV = false;
+        editorState.brightness = 100;
+        editorState.contrast = 100;
+        editorState.saturate = 100;
+        editorState.aspect = 'original';
+
+        if (imageEditorName) imageEditorName.textContent = editorState.label;
+        if (imageEditorStatus) imageEditorStatus.textContent = '';
+        syncEditorControls();
+        drawImageEditor();
+
+        if (dashModal) dashModal.hidden = true;
+        if (imageEditorModal) imageEditorModal.hidden = false;
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('admin-open');
+        setStatus('', false);
+      } catch (err) {
+        console.error(err);
+        setStatus('Gagal membuka editor gambar.', true);
+      }
+    };
+
+    const applyEditedImage = async () => {
+      if (!editorState.key || !editorState.image || !imageEditorCanvas) return;
+      try {
+        if (imageEditorStatus) {
+          imageEditorStatus.style.color = '#b8f7dc';
+          imageEditorStatus.textContent = 'Menerapkan gambar...';
+        }
+        drawImageEditor();
+        // Determine output mime based on source (preserve PNG transparency)
+        const src = editorState.sourceSrc || '';
+        const srcLower = src.toLowerCase();
+        const isPng = srcLower.startsWith('data:image/png') || srcLower.endsWith('.png');
+        const isWebp = srcLower.startsWith('data:image/webp') || srcLower.endsWith('.webp');
+        const outMime = (isPng || isWebp) ? 'image/png' : 'image/jpeg';
+        const dataUrl = imageEditorCanvas.toDataURL(outMime, outMime === 'image/jpeg' ? 0.9 : undefined);
+        imageMap[editorState.key] = dataUrl;
+        applyImagesToPage(imageMap);
+        refreshImagePreviews();
+        persistImages(`Gambar "${editorState.label}" berhasil diedit dan diterapkan.`);
+        closeImageEditor();
+      } catch (err) {
+        console.error(err);
+        if (imageEditorStatus) {
+          imageEditorStatus.style.color = '#ffb8b8';
+          imageEditorStatus.textContent = 'Gagal menerapkan gambar. Coba lagi.';
+        }
+      }
+    };
+
+    // Editor control wiring
+    const bindRange = (input, key, valueEl, suffix = '%') => {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        editorState[key] = Number(input.value);
+        if (valueEl) valueEl.textContent = `${input.value}${suffix}`;
+        drawImageEditor();
+      });
+    };
+    bindRange(imgEditZoom, 'zoom', imgEditZoomVal);
+    bindRange(imgEditBright, 'brightness', imgEditBrightVal);
+    bindRange(imgEditContrast, 'contrast', imgEditContrastVal);
+    bindRange(imgEditSat, 'saturate', imgEditSatVal);
+
+    if (imgEditAspect) {
+      imgEditAspect.addEventListener('change', () => {
+        editorState.aspect = imgEditAspect.value || 'original';
+        clampEditorOffsets();
+        drawImageEditor();
+      });
+    }
+
+    if (imgEditRotLeft) imgEditRotLeft.addEventListener('click', () => { editorState.rotation = (editorState.rotation + 270) % 360; drawImageEditor(); });
+    if (imgEditRotRight) imgEditRotRight.addEventListener('click', () => { editorState.rotation = (editorState.rotation + 90) % 360; drawImageEditor(); });
+    if (imgEditFlipH) imgEditFlipH.addEventListener('click', () => { editorState.flipH = !editorState.flipH; drawImageEditor(); });
+    if (imgEditFlipV) imgEditFlipV.addEventListener('click', () => { editorState.flipV = !editorState.flipV; drawImageEditor(); });
+    if (imgEditReset) imgEditReset.addEventListener('click', resetEditorAdjustments);
+    if (imgEditCancel) imgEditCancel.addEventListener('click', closeImageEditor);
+    if (imgEditApply) imgEditApply.addEventListener('click', applyEditedImage);
+    if (imageEditorClose) imageEditorClose.addEventListener('click', closeImageEditor);
+
+    // Drag to pan
+    if (imageEditorCanvas) {
+      imageEditorCanvas.addEventListener('pointerdown', (e) => {
+        if (!editorState.image) return;
+        editorState.dragging = true;
+        editorState.dragStartX = e.clientX;
+        editorState.dragStartY = e.clientY;
+        editorState.dragOriginX = editorState.offsetX;
+        editorState.dragOriginY = editorState.offsetY;
+        imageEditorCanvas.classList.add('dragging');
+        imageEditorCanvas.setPointerCapture(e.pointerId);
+      });
+
+      imageEditorCanvas.addEventListener('pointermove', (e) => {
+        if (!editorState.dragging) return;
+        const rect = imageEditorCanvas.getBoundingClientRect();
+        const scaleX = imageEditorCanvas.width / Math.max(1, rect.width);
+        const scaleY = imageEditorCanvas.height / Math.max(1, rect.height);
+        editorState.offsetX = editorState.dragOriginX + (e.clientX - editorState.dragStartX) * scaleX;
+        editorState.offsetY = editorState.dragOriginY + (e.clientY - editorState.dragStartY) * scaleY;
+        clampEditorOffsets();
+        drawImageEditor();
+      });
+
+      const endDrag = (e) => {
+        if (!editorState.dragging) return;
+        editorState.dragging = false;
+        imageEditorCanvas.classList.remove('dragging');
+        try { imageEditorCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      imageEditorCanvas.addEventListener('pointerup', endDrag);
+      imageEditorCanvas.addEventListener('pointercancel', endDrag);
+      imageEditorCanvas.addEventListener('pointerleave', (e) => { if (editorState.dragging) endDrag(e); });
+
+      // Wheel to zoom
+      imageEditorCanvas.addEventListener('wheel', (e) => {
+        if (!editorState.image) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 5 : -5;
+        editorState.zoom = Math.max(50, Math.min(300, editorState.zoom + delta));
+        syncEditorControls();
+        drawImageEditor();
+      }, { passive: false });
+    }
+
     if (secTabs) {
       secTabs.addEventListener('click', (e) => {
         const btn = e.target.closest('.admin-sec-tab');
@@ -1319,45 +1862,54 @@
 
     if (saveBtn) {
       saveBtn.addEventListener('click', () => {
-        const updated = {};
-        editorForm.querySelectorAll('[data-key]').forEach((input) => {
-          const key = input.getAttribute('data-key');
-          if (!key) return;
-          updated[key] = input.value;
-        });
-        saveContentMap(updated);
-        applyContentToPage(updated);
-        if (saveStatus) {
-          saveStatus.textContent = 'Perubahan berhasil disimpan & diterapkan ke halaman!';
+        const updated = collectContentFromForm();
+        try {
+          saveContentMap(updated);
+          saveImagesMap(imageMap);
+        } catch (err) {
+          console.error('Gagal menyimpan:', err);
+          setStatus('Gagal menyimpan. Penyimpanan browser mungkin penuh (terutama jika gambar besar). Coba kecilkan gambar lalu simpan lagi.', true);
+          return;
         }
+        applyContentToPage(updated);
+        applyImagesToPage(imageMap);
+        refreshImagePreviews();
+        setStatus('Perubahan teks & gambar berhasil disimpan dan diterapkan ke halaman!', false);
       });
     }
 
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        if (!window.confirm('Kembalikan seluruh teks halaman ke konten asli bawaan?')) return;
+        if (!window.confirm('Kembalikan seluruh teks dan gambar halaman ke pengaturan asli bawaan?')) return;
         localStorage.removeItem(CONTENT_KEY);
+        localStorage.removeItem(IMAGES_KEY);
+        imageMap = {};
         applyContentToPage(defaultContent);
+        applyImagesToPage({});
         populateEditorFields();
-        if (saveStatus) {
-          saveStatus.textContent = 'Semua konten telah dikembalikan ke pengaturan awal.';
-        }
+        refreshImagePreviews();
+        setStatus('Semua konten dan gambar telah dikembalikan ke pengaturan awal.', false);
       });
     }
 
     if (exportBtn) {
       exportBtn.addEventListener('click', () => {
-        const data = { ...defaultContent, ...loadSavedContent() };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const payload = {
+          __format: 'gaa-admin-backup-v2',
+          exportedAt: new Date().toISOString(),
+          content: { ...defaultContent, ...loadSavedContent(), ...collectContentFromForm() },
+          images: { ...imageMap }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'gaa-website-content.json';
+        a.download = 'gaa-website-backup.json';
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        if (saveStatus) saveStatus.textContent = 'File backup JSON berhasil diunduh.';
+        setStatus('File backup JSON (teks + gambar) berhasil diunduh.', false);
       });
     }
 
@@ -1373,12 +1925,30 @@
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
               throw new Error('Format JSON tidak valid');
             }
-            saveContentMap(parsed);
-            applyContentToPage(parsed);
+
+            let contentData = null;
+            let imagesData = null;
+
+            if (parsed.__format === 'gaa-admin-backup-v2' || parsed.content || parsed.images) {
+              contentData = (parsed.content && typeof parsed.content === 'object' && !Array.isArray(parsed.content)) ? parsed.content : {};
+              imagesData = (parsed.images && typeof parsed.images === 'object' && !Array.isArray(parsed.images)) ? parsed.images : {};
+            } else {
+              // Legacy format: flat content map
+              contentData = parsed;
+              imagesData = { ...imageMap };
+            }
+
+            saveContentMap(contentData);
+            imageMap = { ...imagesData };
+            saveImagesMap(imageMap);
+            applyContentToPage(contentData);
+            applyImagesToPage(imageMap);
             populateEditorFields();
-            if (saveStatus) saveStatus.textContent = 'Konten berhasil di-import dan diterapkan!';
-          } catch (_) {
-            if (saveStatus) saveStatus.textContent = 'Gagal membaca file JSON. Pastikan format valid.';
+            refreshImagePreviews();
+            setStatus('Backup berhasil di-import dan diterapkan (teks & gambar).', false);
+          } catch (err) {
+            console.error('Import gagal:', err);
+            setStatus('Gagal membaca file JSON. Pastikan format backup valid.', true);
           }
           importFile.value = '';
         };
@@ -1394,12 +1964,26 @@
       });
     }
 
-    [authCloseBtn, dashCloseBtn, previewCloseBtn, backdrop].forEach((el) => {
+    [authCloseBtn, dashCloseBtn, previewCloseBtn].forEach((el) => {
       if (el) el.addEventListener('click', closeAllModals);
     });
 
+    if (backdrop) {
+      backdrop.addEventListener('click', () => {
+        if (imageEditorModal && !imageEditorModal.hidden) {
+          closeImageEditor();
+          return;
+        }
+        closeAllModals();
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && overlay.classList.contains('open')) {
+        if (imageEditorModal && !imageEditorModal.hidden) {
+          closeImageEditor();
+          return;
+        }
         closeAllModals();
       }
     });

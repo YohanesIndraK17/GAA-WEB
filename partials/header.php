@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $page_title = $page_title ?? 'PT. Gilang Arthajaya Abadi | Innovative Sheet Metal Solution';
 $page_description = $page_description ?? 'PT. Gilang Arthajaya Abadi - Innovative sheet metal solution provider in Indonesia. Precision manufacturing, engineering solutions, and high-quality fabrication since 2017.';
 $active = $active ?? '';
@@ -34,7 +34,7 @@ $main_class = $main_class ?? 'home-main';
   <header class="site-header" id="site-header">
     <nav class="nav container">
       <a class="brand" href="#home" aria-label="Gilang Arthajaya Abadi home">
-        <img src="images/logo.png" alt="PT. Gilang Arthajaya Abadi logo" class="brand-mark" width="150" height="65" />
+        <img src="images/logo.png" alt="PT. Gilang Arthajaya Abadi logo" class="brand-mark" data-cms-img="img.logo" width="150" height="65" />
       </a>
 
       <button class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">

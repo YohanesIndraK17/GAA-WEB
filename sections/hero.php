@@ -46,7 +46,7 @@
           <div class="hero-frame glass-panel">
             <div class="hero-frame-glow" aria-hidden="true"></div>
             <div class="hero-image-wrap">
-              <img src="images/company.jpg" alt="PT. Gilang Arthajaya Abadi manufacturing facility" class="hero-image" fetchpriority="high" decoding="async" width="1024" height="576" />
+              <img src="images/company.jpg" alt="PT. Gilang Arthajaya Abadi manufacturing facility" class="hero-image" data-cms-img="img.hero" fetchpriority="high" decoding="async" width="1024" height="576" />
             </div>
             <div class="hero-float-card hero-float-card--top glass-card">
               <div class="float-icon">

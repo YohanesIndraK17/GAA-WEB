@@ -1,4 +1,4 @@
-<!-- Products -->
+﻿<!-- Products -->
     <section class="section section-products" id="products" aria-labelledby="products-heading">
       <div class="container">
         <div class="section-head section-head-row reveal">
@@ -15,7 +15,7 @@
         <div class="product-grid">
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-1.jpg" alt="Sheet metal product fabrication example 1" loading="lazy" decoding="async" />
+              <img src="images/product-1.jpg" data-cms-img="img.product1" alt="Sheet metal product fabrication example 1" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag1">Custom Fabrication</span>
               </div>
@@ -23,7 +23,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-2.jpg" alt="Sheet metal product fabrication example 2" loading="lazy" decoding="async" />
+              <img src="images/product-2.jpg" data-cms-img="img.product2" alt="Sheet metal product fabrication example 2" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag2">Precision Build</span>
               </div>
@@ -31,7 +31,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-3.jpg" alt="Sheet metal product fabrication example 3" loading="lazy" decoding="async" />
+              <img src="images/product-3.jpg" data-cms-img="img.product3" alt="Sheet metal product fabrication example 3" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag3">Industrial Component</span>
               </div>
@@ -39,7 +39,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-4.jpg" alt="Sheet metal product fabrication example 4" loading="lazy" decoding="async" />
+              <img src="images/product-4.jpg" data-cms-img="img.product4" alt="Sheet metal product fabrication example 4" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag4">Engineered Solution</span>
               </div>
@@ -47,7 +47,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-5.jpg" alt="Sheet metal product fabrication example 5" loading="lazy" decoding="async" />
+              <img src="images/product-5.jpg" data-cms-img="img.product5" alt="Sheet metal product fabrication example 5" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag5">Display &amp; Racking</span>
               </div>
@@ -55,7 +55,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-6.jpg" alt="Sheet metal product fabrication example 6" loading="lazy" decoding="async" />
+              <img src="images/product-6.jpg" data-cms-img="img.product6" alt="Sheet metal product fabrication example 6" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag6">Custom Assembly</span>
               </div>
@@ -63,7 +63,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-7.jpg" alt="Sheet metal product fabrication example 7" loading="lazy" decoding="async" />
+              <img src="images/product-7.jpg" data-cms-img="img.product7" alt="Sheet metal product fabrication example 7" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag7">Sheet Metal Part</span>
               </div>
@@ -71,7 +71,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-8.jpg" alt="Sheet metal product fabrication example 8" loading="lazy" decoding="async" />
+              <img src="images/product-8.jpg" data-cms-img="img.product8" alt="Sheet metal product fabrication example 8" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag8">Quality Finish</span>
               </div>
@@ -79,7 +79,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-9.jpg" alt="Sheet metal product fabrication example 9" loading="lazy" decoding="async" />
+              <img src="images/product-9.jpg" data-cms-img="img.product9" alt="Sheet metal product fabrication example 9" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag9">Functional Design</span>
               </div>
@@ -87,7 +87,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-10.jpg" alt="Sheet metal product fabrication example 10" loading="lazy" decoding="async" />
+              <img src="images/product-10.jpg" data-cms-img="img.product10" alt="Sheet metal product fabrication example 10" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag10">Tailored Product</span>
               </div>
@@ -95,7 +95,7 @@
           </figure>
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
-              <img src="images/product-11.jpg" alt="Sheet metal product fabrication example 11" loading="lazy" decoding="async" />
+              <img src="images/product-11.jpg" data-cms-img="img.product11" alt="Sheet metal product fabrication example 11" loading="lazy" decoding="async" />
               <div class="product-overlay">
                 <span class="product-tag" data-cms="products.tag11">Custom Solution</span>
               </div>

@@ -11,7 +11,7 @@
 
         <div class="clients-showcase glass-panel reveal">
           <div class="clients-showcase-inner">
-            <img src="images/clients.jpg" alt="Logos of PT. Gilang Arthajaya Abadi clients" class="clients-image" loading="lazy" decoding="async" width="1024" height="518" />
+            <img src="images/clients.jpg" alt="Logos of PT. Gilang Arthajaya Abadi clients" class="clients-image" data-cms-img="img.clients" loading="lazy" decoding="async" width="1024" height="518" />
           </div>
         </div>
 

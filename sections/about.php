@@ -4,7 +4,7 @@
         <div class="section-split">
           <div class="about-media reveal">
             <div class="about-media-frame glass-panel">
-              <img src="images/company.jpg" alt="Sheet metal manufacturing at PT. Gilang Arthajaya Abadi" class="about-image" loading="lazy" decoding="async" width="1024" height="576" />
+              <img src="images/company.jpg" alt="Sheet metal manufacturing at PT. Gilang Arthajaya Abadi" class="about-image" data-cms-img="img.about" loading="lazy" decoding="async" width="1024" height="576" />
               <div class="about-badge glass-card">
                 <span class="about-badge-number"><span data-cms="about.badgeNumber">08</span><span class="about-badge-plus">+</span></span>
                 <span class="about-badge-text" data-cms="about.badgeText">Years of<br/>dedication</span>

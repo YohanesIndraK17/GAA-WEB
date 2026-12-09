@@ -1,4 +1,4 @@
-<!-- Facilities / Equipment -->
+﻿<!-- Facilities / Equipment -->
     <section class="section section-facilities" id="facilities" aria-labelledby="facilities-heading">
       <div class="container">
         <div class="section-head section-head-row reveal">
@@ -15,7 +15,7 @@
         <div class="facility-grid">
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
-              <img src="images/machine-1.jpg" alt="TRUMPF TruPunch 5000 punching machine" loading="lazy" decoding="async" width="1200" height="800" />
+              <img src="images/machine-1.jpg" data-cms-img="img.machine1" alt="TRUMPF TruPunch 5000 punching machine" loading="lazy" decoding="async" width="1200" height="800" />
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
@@ -29,7 +29,7 @@
 
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
-              <img src="images/machine-2.jpg" alt="TRUMPF TruLaser 3030 laser cutting machine" loading="lazy" decoding="async" width="1200" height="800" />
+              <img src="images/machine-2.jpg" data-cms-img="img.machine2" alt="TRUMPF TruLaser 3030 laser cutting machine" loading="lazy" decoding="async" width="1200" height="800" />
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
@@ -43,7 +43,7 @@
 
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
-              <img src="images/machine-3.jpg" alt="TRUMPF TruBend 3066 bending machine" loading="lazy" decoding="async" width="1200" height="800" />
+              <img src="images/machine-3.jpg" data-cms-img="img.machine3" alt="TRUMPF TruBend 3066 bending machine" loading="lazy" decoding="async" width="1200" height="800" />
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
@@ -57,7 +57,7 @@
 
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
-              <img src="images/machine-4.jpg" alt="TRUMPF TruBend 3100 bending machine" loading="lazy" decoding="async" width="1200" height="800" />
+              <img src="images/machine-4.jpg" data-cms-img="img.machine4" alt="TRUMPF TruBend 3100 bending machine" loading="lazy" decoding="async" width="1200" height="800" />
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
@@ -71,7 +71,7 @@
 
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
-              <img src="images/machine-5.jpg" alt="TruTops Software" loading="lazy" decoding="async" width="1200" height="800" />
+              <img src="images/machine-5.jpg" data-cms-img="img.machine5" alt="TruTops Software" loading="lazy" decoding="async" width="1200" height="800" />
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
@@ -85,7 +85,7 @@
 
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
-              <img src="images/machine-6.jpg" alt="Powder coating line facility" loading="lazy" decoding="async" width="1200" height="800" />
+              <img src="images/machine-6.jpg" data-cms-img="img.machine6" alt="Powder coating line facility" loading="lazy" decoding="async" width="1200" height="800" />
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">

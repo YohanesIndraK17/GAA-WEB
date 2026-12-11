@@ -171,6 +171,66 @@
         "id": "prd_default_11",
         "image": "images/product-11.jpg",
         "label": "Custom Solution"
+      },
+      {
+        "id": "prd_ref_1",
+        "image": "images/reference/product-ref-01.jpg",
+        "label": "Product Line 01"
+      },
+      {
+        "id": "prd_ref_2",
+        "image": "images/reference/product-ref-02.jpg",
+        "label": "Product Line 02"
+      },
+      {
+        "id": "prd_ref_3",
+        "image": "images/reference/product-ref-03.jpg",
+        "label": "Product Line 03"
+      },
+      {
+        "id": "prd_ref_4",
+        "image": "images/reference/product-ref-04.jpg",
+        "label": "Product Line 04"
+      },
+      {
+        "id": "prd_ref_5",
+        "image": "images/reference/product-ref-05.jpg",
+        "label": "Product Line 05"
+      },
+      {
+        "id": "prd_ref_6",
+        "image": "images/reference/product-ref-06.jpg",
+        "label": "Product Line 06"
+      },
+      {
+        "id": "prd_ref_7",
+        "image": "images/reference/product-ref-07.jpg",
+        "label": "Project Build"
+      },
+      {
+        "id": "prd_ref_8",
+        "image": "images/reference/product-ref-08.jpg",
+        "label": "Project Build 02"
+      },
+      {
+        "id": "prd_ref_9",
+        "image": "images/reference/product-ref-09.jpg",
+        "label": "Project Build 03"
+      },
+      {
+        "id": "prd_ref_10",
+        "image": "images/reference/product-ref-10.jpg",
+        "label": "Server Rack"
+      },
+      {
+        "id": "prd_ref_11",
+        "image": "images/reference/product-ref-11.jpg",
+        "label": "Rack Cabinet"
+      },
+      {
+        "id": "prd_ref_12",
+        "image": "images/reference/product-ref-12.jpg",
+        "label": "Product Lineup"
       }
     ],
     "facilities": [
@@ -209,6 +269,54 @@
         "image": "images/machine-6.jpg",
         "name": "Powder Coating Line",
         "desc": "Durable, high-quality finishing that protects and elevates every product."
+      },
+      {
+        "id": "fac_ref_1",
+        "image": "images/reference/facility-ref-01.jpg",
+        "name": "Production Area",
+        "desc": "Manufacturing floor documented in the GAA company profile."
+      },
+      {
+        "id": "fac_ref_2",
+        "image": "images/reference/facility-ref-02.jpg",
+        "name": "Production Line",
+        "desc": "Production line documented in the GAA company profile."
+      },
+      {
+        "id": "fac_ref_3",
+        "image": "images/reference/facility-ref-03.jpg",
+        "name": "TRUMPF TruPunch",
+        "desc": "Punching machine documented in the GAA company profile."
+      },
+      {
+        "id": "fac_ref_4",
+        "image": "images/reference/facility-ref-04.jpg",
+        "name": "Bending Machine",
+        "desc": "Bending machine documented in the GAA company profile."
+      },
+      {
+        "id": "fac_ref_5",
+        "image": "images/reference/facility-ref-05.jpg",
+        "name": "Assembly Area",
+        "desc": "Assembly area documented in the GAA company profile."
+      },
+      {
+        "id": "fac_ref_6",
+        "image": "images/reference/facility-ref-06.jpg",
+        "name": "LVD PPEB",
+        "desc": "Press brake documented in the GAA company profile."
+      },
+      {
+        "id": "fac_ref_7",
+        "image": "images/reference/facility-ref-07.jpg",
+        "name": "Manufacturing Facility",
+        "desc": "Facility documented in the GAA company profile."
+      },
+      {
+        "id": "fac_ref_8",
+        "image": "images/reference/facility-ref-08.jpg",
+        "name": "Welding Station",
+        "desc": "Welding equipment documented in the GAA company profile."
       }
     ]
   }

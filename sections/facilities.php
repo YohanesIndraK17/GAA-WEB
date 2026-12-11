@@ -96,6 +96,118 @@
               </div>
             </div>
           </article>
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-01.jpg" alt="Production Area - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">07</p>
+              <div>
+                <h3 class="facility-name">Production Area</h3>
+                <p class="facility-desc">Manufacturing floor documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-02.jpg" alt="Production Line - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">08</p>
+              <div>
+                <h3 class="facility-name">Production Line</h3>
+                <p class="facility-desc">Production line documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-03.jpg" alt="TRUMPF TruPunch - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">09</p>
+              <div>
+                <h3 class="facility-name">TRUMPF TruPunch</h3>
+                <p class="facility-desc">Punching machine documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-04.jpg" alt="Bending Machine - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">10</p>
+              <div>
+                <h3 class="facility-name">Bending Machine</h3>
+                <p class="facility-desc">Bending machine documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-05.jpg" alt="Assembly Area - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">11</p>
+              <div>
+                <h3 class="facility-name">Assembly Area</h3>
+                <p class="facility-desc">Assembly area documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-06.jpg" alt="LVD PPEB - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">12</p>
+              <div>
+                <h3 class="facility-name">LVD PPEB</h3>
+                <p class="facility-desc">Press brake documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-07.jpg" alt="Manufacturing Facility - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">13</p>
+              <div>
+                <h3 class="facility-name">Manufacturing Facility</h3>
+                <p class="facility-desc">Facility documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="facility-card glass-panel reveal">
+            <div class="facility-media">
+              <img src="images/reference/facility-ref-08.jpg" alt="Welding Station - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">14</p>
+              <div>
+                <h3 class="facility-name">Welding Station</h3>
+                <p class="facility-desc">Welding equipment documented in the GAA company profile.</p>
+              </div>
+            </div>
+          </article>
+
         </div>
       </div>
     </section>

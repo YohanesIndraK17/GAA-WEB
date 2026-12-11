@@ -101,6 +101,102 @@
               </div>
             </div>
           </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-01.jpg" alt="Product Line 01 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Product Line 01</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-02.jpg" alt="Product Line 02 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Product Line 02</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-03.jpg" alt="Product Line 03 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Product Line 03</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-04.jpg" alt="Product Line 04 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Product Line 04</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-05.jpg" alt="Product Line 05 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Product Line 05</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-06.jpg" alt="Product Line 06 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Product Line 06</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-07.jpg" alt="Project Build - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Project Build</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-08.jpg" alt="Project Build 02 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Project Build 02</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-09.jpg" alt="Project Build 03 - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Project Build 03</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-10.jpg" alt="Server Rack - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Server Rack</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-11.jpg" alt="Rack Cabinet - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Rack Cabinet</span>
+              </div>
+            </div>
+          </figure>
+          <figure class="product-card glass-panel reveal">
+            <div class="product-media">
+              <img src="images/reference/product-ref-12.jpg" alt="Product Lineup - GAA company profile" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">Product Lineup</span>
+              </div>
+            </div>
+          </figure>
           <figure class="product-card product-card--cta glass-panel reveal">
             <div class="product-cta-inner">
               <div class="product-cta-icon" aria-hidden="true">

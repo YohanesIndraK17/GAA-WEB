@@ -168,19 +168,7 @@
             </div>
           </article>
 
-          <article class="facility-card glass-panel reveal">
-            <div class="facility-media">
-              <img src="images/reference/facility-ref-07.jpg" alt="Manufacturing Facility - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
-              <div class="facility-media-sheen" aria-hidden="true"></div>
-            </div>
-            <div class="facility-body">
-              <p class="facility-index">12</p>
-              <div>
-                <h3 class="facility-name">Manufacturing Facility</h3>
-                <p class="facility-desc">Facility documented in the GAA company profile.</p>
-              </div>
-            </div>
-          </article>
+          
 
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
@@ -188,7 +176,7 @@
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
-              <p class="facility-index">13</p>
+              <p class="facility-index">12</p>
               <div>
                 <h3 class="facility-name">Welding Station</h3>
                 <p class="facility-desc">Welding equipment documented in the GAA company profile.</p>

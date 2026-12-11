@@ -109,46 +109,11 @@
               </div>
             </div>
           </figure>
-          <figure class="product-card glass-panel reveal">
-            <div class="product-media">
-              <img src="images/reference/product-ref-02.jpg" alt="Product Line 02 - GAA company profile" loading="lazy" decoding="async" />
-              <div class="product-overlay">
-                <span class="product-tag">Product Line 02</span>
-              </div>
-            </div>
-          </figure>
-          <figure class="product-card glass-panel reveal">
-            <div class="product-media">
-              <img src="images/reference/product-ref-03.jpg" alt="Product Line 03 - GAA company profile" loading="lazy" decoding="async" />
-              <div class="product-overlay">
-                <span class="product-tag">Product Line 03</span>
-              </div>
-            </div>
-          </figure>
-          <figure class="product-card glass-panel reveal">
-            <div class="product-media">
-              <img src="images/reference/product-ref-04.jpg" alt="Product Line 04 - GAA company profile" loading="lazy" decoding="async" />
-              <div class="product-overlay">
-                <span class="product-tag">Product Line 04</span>
-              </div>
-            </div>
-          </figure>
-          <figure class="product-card glass-panel reveal">
-            <div class="product-media">
-              <img src="images/reference/product-ref-05.jpg" alt="Product Line 05 - GAA company profile" loading="lazy" decoding="async" />
-              <div class="product-overlay">
-                <span class="product-tag">Product Line 05</span>
-              </div>
-            </div>
-          </figure>
-          <figure class="product-card glass-panel reveal">
-            <div class="product-media">
-              <img src="images/reference/product-ref-06.jpg" alt="Product Line 06 - GAA company profile" loading="lazy" decoding="async" />
-              <div class="product-overlay">
-                <span class="product-tag">Product Line 06</span>
-              </div>
-            </div>
-          </figure>
+          
+          
+          
+          
+          
           <figure class="product-card glass-panel reveal">
             <div class="product-media">
               <img src="images/reference/product-ref-07.jpg" alt="Project Build - GAA company profile" loading="lazy" decoding="async" />

@@ -1215,6 +1215,15 @@
       authNotice.className = `admin-auth-notice show ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
     };
 
+    const populateEditorFields = () => {
+      const current = { ...defaultContent, ...loadSavedContent() };
+      editorForm.querySelectorAll('[data-key]').forEach((input) => {
+        const key = input.getAttribute('data-key');
+        if (!key) return;
+        input.value = current[key] ?? '';
+      });
+    };
+
     const DEFAULT_ADMIN = { username: 'admin', password: 'GAAadmin123' };
 
     const ensureDefaultAdmin = async () => {

@@ -1161,6 +1161,13 @@
         if (!key) return;
         const src = (typeof activeMap[key] === 'string' && activeMap[key]) || defaultImages[key] || '';
         if (src) el.setAttribute('src', src);
+        if (!el.dataset.cmsImgFallback) {
+          el.dataset.cmsImgFallback = '1';
+          el.addEventListener('error', () => {
+            const fallback = defaultImages[key];
+            if (fallback && el.getAttribute('src') !== fallback) el.setAttribute('src', fallback);
+          });
+        }
       });
     };
 
@@ -1265,6 +1272,14 @@
                 <span class="product-tag">${escapeHtml(item.label || `Produk ${index + 1}`)}</span>
               </div>
             </div>`;
+        const imgEl = fig.querySelector('img');
+        if (imgEl) {
+          imgEl.addEventListener('error', () => {
+            if (imgEl.dataset.fallback) return;
+            imgEl.dataset.fallback = '1';
+            imgEl.src = `images/product-${Math.min(index + 1, 11)}.jpg`;
+          });
+        }
         if (ctaCard) grid.insertBefore(fig, ctaCard);
         else grid.appendChild(fig);
       });
@@ -1293,6 +1308,14 @@
                 <p class="facility-desc">${escapeHtml(item.desc || '')}</p>
               </div>
             </div>`;
+        const imgEl = article.querySelector('img');
+        if (imgEl) {
+          imgEl.addEventListener('error', () => {
+            if (imgEl.dataset.fallback) return;
+            imgEl.dataset.fallback = '1';
+            imgEl.src = `images/machine-${Math.min(index + 1, 6)}.jpg`;
+          });
+        }
         grid.appendChild(article);
       });
     };

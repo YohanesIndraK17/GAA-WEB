@@ -926,6 +926,7 @@
     const SESSION_KEY = 'gaa_admin_session_v1';
     const CONTENT_KEY = 'gaa_site_content_v1';
     const IMAGES_KEY = 'gaa_site_images_v1';
+    const GALLERY_KEY = 'gaa_site_gallery_v1';
     const MULTILINE_HTML_KEYS = new Set(['about.badgeText', 'products.ctaTitle', 'footer.tagline']);
 
     const escapeHtml = (str) => String(str)
@@ -980,6 +981,38 @@
           : items;
         defaultContent['ribbon.items'] = half.join(', ');
       }
+
+      // Capture default product/facility gallery from existing DOM
+      const productCards = Array.from(document.querySelectorAll('.product-grid .product-card:not(.product-card--cta)'));
+      defaultGallery.products = productCards.map((card, i) => {
+        const img = card.querySelector('img');
+        const tag = card.querySelector('.product-tag');
+        const dataImgKey = img?.getAttribute('data-cms-img') || `img.product${i + 1}`;
+        const tagKey = tag?.getAttribute('data-cms') || `products.tag${i + 1}`;
+        const image = img?.getAttribute('src') || `images/product-${i + 1}.jpg`;
+        const label = (tag?.textContent || '').replace(/\s+/g, ' ').trim() || `Produk ${i + 1}`;
+        // Keep old defaults for migration
+        if (dataImgKey) defaultImages[dataImgKey] = defaultImages[dataImgKey] || image;
+        if (tagKey && !(tagKey in defaultContent)) defaultContent[tagKey] = label;
+        return { id: `prd_default_${i + 1}`, image, label, _imgKey: dataImgKey, _tagKey: tagKey };
+      });
+
+      const facilityCards = Array.from(document.querySelectorAll('.facility-grid .facility-card'));
+      defaultGallery.facilities = facilityCards.map((card, i) => {
+        const img = card.querySelector('img');
+        const nameEl = card.querySelector('.facility-name');
+        const descEl = card.querySelector('.facility-desc');
+        const dataImgKey = img?.getAttribute('data-cms-img') || `img.machine${i + 1}`;
+        const nameKey = nameEl?.getAttribute('data-cms') || `facilities.item${i + 1}Name`;
+        const descKey = descEl?.getAttribute('data-cms') || `facilities.item${i + 1}Desc`;
+        const image = img?.getAttribute('src') || `images/machine-${i + 1}.jpg`;
+        const name = (nameEl?.textContent || '').replace(/\s+/g, ' ').trim() || `Fasilitas ${i + 1}`;
+        const desc = (descEl?.textContent || '').replace(/\s+/g, ' ').trim() || '';
+        if (dataImgKey) defaultImages[dataImgKey] = defaultImages[dataImgKey] || image;
+        if (nameKey && !(nameKey in defaultContent)) defaultContent[nameKey] = name;
+        if (descKey && !(descKey in defaultContent)) defaultContent[descKey] = desc;
+        return { id: `fac_default_${i + 1}`, image, name, desc, _imgKey: dataImgKey, _nameKey: nameKey, _descKey: descKey };
+      });
     };
 
     const loadSavedContent = () => {
@@ -1017,6 +1050,55 @@
     const getImageSource = (key) => {
       const val = imageMap && typeof imageMap[key] === 'string' ? imageMap[key] : '';
       return val || defaultImages[key] || '';
+    };
+
+    const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+    const defaultGallery = { products: [], facilities: [] };
+    let galleryData = { products: [], facilities: [] };
+
+    const loadSavedGallery = () => {
+      try {
+        const raw = localStorage.getItem(GALLERY_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    };
+
+    const saveGallery = (data) => {
+      localStorage.setItem(GALLERY_KEY, JSON.stringify(data));
+    };
+
+    const normalizeProductItem = (item, index) => {
+      const fallback = defaultGallery.products[index] || {};
+      const id = String(item?.id || fallback.id || uid('prd'));
+      const image = String(item?.image || fallback.image || `images/product-${Math.min(index + 1, 11)}.jpg`);
+      const label = String(item?.label ?? fallback.label ?? `Produk ${index + 1}`);
+      return { id, image, label };
+    };
+
+    const normalizeFacilityItem = (item, index) => {
+      const fallback = defaultGallery.facilities[index] || {};
+      const id = String(item?.id || fallback.id || uid('fac'));
+      const image = String(item?.image || fallback.image || `images/machine-${Math.min(index + 1, 6)}.jpg`);
+      const name = String(item?.name ?? fallback.name ?? `Fasilitas ${index + 1}`);
+      const desc = String(item?.desc ?? fallback.desc ?? '');
+      return { id, image, name, desc };
+    };
+
+    const normalizeGallery = (raw) => {
+      const src = raw && typeof raw === 'object' ? raw : {};
+      const products = Array.isArray(src.products) && src.products.length
+        ? src.products.map((it, i) => normalizeProductItem(it, i))
+        : defaultGallery.products.map((it, i) => normalizeProductItem(it, i));
+      const facilities = Array.isArray(src.facilities) && src.facilities.length
+        ? src.facilities.map((it, i) => normalizeFacilityItem(it, i))
+        : defaultGallery.facilities.map((it, i) => normalizeFacilityItem(it, i));
+      return { products, facilities };
     };
 
     const applyContentToPage = (contentMap) => {
@@ -1134,10 +1216,207 @@
       }
     };
 
+    const buildInitialGallery = (savedContent, savedImages) => {
+      const hasSaved = !!loadSavedGallery();
+      const saved = loadSavedGallery();
+      if (hasSaved) return normalizeGallery(saved);
+
+      // Migrate from old static/default setup
+      const products = defaultGallery.products.map((d, i) => {
+        const oldImgKey = d._imgKey || `img.product${i + 1}`;
+        const oldTagKey = d._tagKey || `products.tag${i + 1}`;
+        return {
+          id: d.id || uid('prd'),
+          image: (savedImages && savedImages[oldImgKey]) || d.image || `images/product-${i + 1}.jpg`,
+          label: (savedContent && typeof savedContent[oldTagKey] === 'string') ? savedContent[oldTagKey] : (d.label || `Produk ${i + 1}`)
+        };
+      });
+      const facilities = defaultGallery.facilities.map((d, i) => {
+        const oldImgKey = d._imgKey || `img.machine${i + 1}`;
+        const oldNameKey = d._nameKey || `facilities.item${i + 1}Name`;
+        const oldDescKey = d._descKey || `facilities.item${i + 1}Desc`;
+        return {
+          id: d.id || uid('fac'),
+          image: (savedImages && savedImages[oldImgKey]) || d.image || `images/machine-${i + 1}.jpg`,
+          name: (savedContent && typeof savedContent[oldNameKey] === 'string') ? savedContent[oldNameKey] : (d.name || `Fasilitas ${i + 1}`),
+          desc: (savedContent && typeof savedContent[oldDescKey] === 'string') ? savedContent[oldDescKey] : (d.desc || '')
+        };
+      });
+      return normalizeGallery({ products, facilities });
+    };
+
+    const renderProductsGallery = () => {
+      const grid = document.querySelector('.product-grid');
+      if (!grid) return;
+      const ctaCard = grid.querySelector('.product-card--cta');
+
+      // Remove existing non-CTA cards
+      Array.from(grid.querySelectorAll('.product-card:not(.product-card--cta)')).forEach((el) => el.remove());
+
+      galleryData.products.forEach((item, index) => {
+        const fig = document.createElement('figure');
+        fig.className = 'product-card glass-panel reveal is-visible';
+        fig.setAttribute('data-gallery-product', item.id);
+        fig.innerHTML = `
+            <div class="product-media">
+              <img src="${escapeHtml(item.image || '')}" alt="${escapeHtml(item.label || `Produk ${index + 1}`)}" loading="lazy" decoding="async" />
+              <div class="product-overlay">
+                <span class="product-tag">${escapeHtml(item.label || `Produk ${index + 1}`)}</span>
+              </div>
+            </div>`;
+        if (ctaCard) grid.insertBefore(fig, ctaCard);
+        else grid.appendChild(fig);
+      });
+
+      // If no CTA exists, nothing to do. If CTA exists it stays last.
+    };
+
+    const renderFacilitiesGallery = () => {
+      const grid = document.querySelector('.facility-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      galleryData.facilities.forEach((item, index) => {
+        const num = String(index + 1).padStart(2, '0');
+        const article = document.createElement('article');
+        article.className = 'facility-card glass-panel reveal is-visible';
+        article.setAttribute('data-gallery-facility', item.id);
+        article.innerHTML = `
+            <div class="facility-media">
+              <img src="${escapeHtml(item.image || '')}" alt="${escapeHtml(item.name || `Fasilitas ${index + 1}`)}" loading="lazy" decoding="async" width="1200" height="800" />
+              <div class="facility-media-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="facility-body">
+              <p class="facility-index">${num}</p>
+              <div>
+                <h3 class="facility-name">${escapeHtml(item.name || `Fasilitas ${index + 1}`)}</h3>
+                <p class="facility-desc">${escapeHtml(item.desc || '')}</p>
+              </div>
+            </div>`;
+        grid.appendChild(article);
+      });
+    };
+
+    const renderGalleries = () => {
+      renderProductsGallery();
+      renderFacilitiesGallery();
+    };
+
+    const persistGallery = (showMsg) => {
+      try {
+        ensureGalleryData();
+        saveGallery(galleryData);
+        if (showMsg) setStatus(showMsg, false);
+        return true;
+      } catch (err) {
+        console.error('Gagal menyimpan galeri gambar:', err);
+        setStatus('Gagal menyimpan data gambar/galeri. Penyimpanan browser mungkin penuh.', true);
+        return false;
+      }
+    };
+
+    const getGalleryItem = (kind, id) => {
+      const list = kind === 'facilities' ? galleryData.facilities : galleryData.products;
+      return list.find((it) => it.id === id) || null;
+    };
+
+    const updateGalleryItem = (kind, id, patch) => {
+      const listName = kind === 'facilities' ? 'facilities' : 'products';
+      galleryData[listName] = galleryData[listName].map((it) => it.id === id ? { ...it, ...patch } : it);
+    };
+
+    const removeGalleryItem = (kind, id) => {
+      const listName = kind === 'facilities' ? 'facilities' : 'products';
+      const list = galleryData[listName];
+      if (list.length <= 1) {
+        setStatus('Minimal harus ada 1 item. Anda bisa mengganti gambar/keterangannya tanpa menghapus.', true);
+        return false;
+      }
+      galleryData[listName] = list.filter((it) => it.id !== id);
+      return true;
+    };
+
+    const renderAdminProductList = () => {
+      const wrap = document.getElementById('admin-product-list');
+      if (!wrap) return;
+      ensureGalleryData();
+      wrap.innerHTML = galleryData.products.map((item, index) => `
+        <div class="admin-image-card admin-image-card--gallery" data-gallery-kind="products" data-gallery-id="${escapeHtml(item.id)}">
+          <div class="admin-image-card-top">
+            <span class="admin-image-badge">Produk ${index + 1}</span>
+            <button type="button" class="admin-icon-btn danger" data-gallery-delete="products" data-gallery-id="${escapeHtml(item.id)}" aria-label="Hapus produk ${index + 1}" title="Hapus item">✕</button>
+          </div>
+          <div class="admin-image-preview-wrap">
+            <img class="admin-image-preview" data-gallery-preview="products:${escapeHtml(item.id)}" src="${escapeHtml(item.image || '')}" alt="Preview ${escapeHtml(item.label || `Produk ${index + 1}`)}" loading="lazy" />
+          </div>
+          <div class="admin-image-fields">
+            <label class="admin-field admin-field--compact">
+              <span class="admin-label">Label / Keterangan Gambar</span>
+              <input class="admin-input" type="text" data-gallery-field="products:label:${escapeHtml(item.id)}" value="${escapeHtml(item.label || '')}" placeholder="Contoh: Cover Side" />
+            </label>
+          </div>
+          <div class="admin-image-actions">
+            <label class="admin-btn-ghost admin-btn-small admin-upload-label">
+              <span>Upload/Ganti</span>
+              <input type="file" accept="image/*" class="admin-image-input" data-gallery-upload="products:${escapeHtml(item.id)}" hidden />
+            </label>
+            <button type="button" class="admin-btn-ghost admin-btn-small" data-gallery-edit="products:${escapeHtml(item.id)}">Edit Gambar</button>
+          </div>
+        </div>`).join('');
+    };
+
+    const renderAdminFacilityList = () => {
+      const wrap = document.getElementById('admin-facility-list');
+      if (!wrap) return;
+      ensureGalleryData();
+      wrap.innerHTML = galleryData.facilities.map((item, index) => `
+        <div class="admin-image-card admin-image-card--gallery" data-gallery-kind="facilities" data-gallery-id="${escapeHtml(item.id)}">
+          <div class="admin-image-card-top">
+            <span class="admin-image-badge">Fasilitas ${index + 1}</span>
+            <button type="button" class="admin-icon-btn danger" data-gallery-delete="facilities" data-gallery-id="${escapeHtml(item.id)}" aria-label="Hapus fasilitas ${index + 1}" title="Hapus item">✕</button>
+          </div>
+          <div class="admin-image-preview-wrap">
+            <img class="admin-image-preview" data-gallery-preview="facilities:${escapeHtml(item.id)}" src="${escapeHtml(item.image || '')}" alt="Preview ${escapeHtml(item.name || `Fasilitas ${index + 1}`)}" loading="lazy" />
+          </div>
+          <div class="admin-image-fields">
+            <label class="admin-field admin-field--compact">
+              <span class="admin-label">Nama Fasilitas</span>
+              <input class="admin-input" type="text" data-gallery-field="facilities:name:${escapeHtml(item.id)}" value="${escapeHtml(item.name || '')}" placeholder="Nama fasilitas" />
+            </label>
+            <label class="admin-field admin-field--compact">
+              <span class="admin-label">Keterangan / Deskripsi</span>
+              <textarea class="admin-input admin-textarea" rows="2" data-gallery-field="facilities:desc:${escapeHtml(item.id)}" placeholder="Deskripsi fasilitas">${escapeHtml(item.desc || '')}</textarea>
+            </label>
+          </div>
+          <div class="admin-image-actions">
+            <label class="admin-btn-ghost admin-btn-small admin-upload-label">
+              <span>Upload/Ganti</span>
+              <input type="file" accept="image/*" class="admin-image-input" data-gallery-upload="facilities:${escapeHtml(item.id)}" hidden />
+            </label>
+            <button type="button" class="admin-btn-ghost admin-btn-small" data-gallery-edit="facilities:${escapeHtml(item.id)}">Edit Gambar</button>
+          </div>
+        </div>`).join('');
+    };
+
+    const renderAdminGalleryLists = () => {
+      renderAdminProductList();
+      renderAdminFacilityList();
+    };
+
+    const ensureGalleryData = () => {
+      if (!galleryData || !Array.isArray(galleryData.products) || !Array.isArray(galleryData.facilities)) {
+        galleryData = normalizeGallery(null);
+      }
+      if (!galleryData.products.length) galleryData.products = defaultGallery.products.map((it, i) => normalizeProductItem(it, i));
+      if (!galleryData.facilities.length) galleryData.facilities = defaultGallery.facilities.map((it, i) => normalizeFacilityItem(it, i));
+    };
+
     captureDefaults();
     imageMap = { ...loadSavedImages() };
-    applyContentToPage(loadSavedContent());
+    const savedContentInitial = loadSavedContent();
+    galleryData = buildInitialGallery(savedContentInitial, imageMap);
+    applyContentToPage(savedContentInitial);
     applyImagesToPage(imageMap);
+    renderGalleries();
 
     /* ----- Auth helpers ----- */
     const getUsers = () => {
@@ -1278,6 +1557,7 @@
       setStatus('', false);
       populateEditorFields();
       refreshImagePreviews();
+      renderAdminGalleryLists();
     };
 
     const openAdminEntry = () => {
@@ -1447,7 +1727,44 @@
       }
     };
 
+    const handleGalleryImageUpload = async (kind, id, file) => {
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        setStatus('File harus berupa gambar.', true);
+        return;
+      }
+      setStatus('Memproses gambar...', false);
+      try {
+        const rawDataUrl = await readFileAsDataURL(file);
+        const mime = pickOutputMime(file, rawDataUrl);
+        const outputMime = mime === 'image/webp' ? 'image/png' : mime;
+        const optimized = await optimizeImageDataUrl(rawDataUrl, {
+          maxDim: 1600,
+          mime: outputMime,
+          quality: outputMime === 'image/jpeg' ? 0.86 : undefined
+        });
+        updateGalleryItem(kind, id, { image: optimized });
+        renderGalleries();
+        renderAdminGalleryLists();
+        persistGallery(`Gambar ${kind === 'facilities' ? 'fasilitas' : 'produk'} berhasil diupload dan diterapkan.`);
+      } catch (err) {
+        console.error(err);
+        setStatus('Gagal memproses gambar. Coba file lain.', true);
+      }
+    };
+
     editorForm.addEventListener('change', (e) => {
+      const galleryInput = e.target.closest('[data-gallery-upload]');
+      if (galleryInput) {
+        const raw = galleryInput.getAttribute('data-gallery-upload') || '';
+        const [kind, ...rest] = raw.split(':');
+        const id = rest.join(':');
+        const file = galleryInput.files && galleryInput.files[0];
+        if (!kind || !id || !file) return;
+        handleGalleryImageUpload(kind, id, file).finally(() => { galleryInput.value = ''; });
+        return;
+      }
+
       const input = e.target.closest('[data-img-upload]');
       if (!input) return;
       const key = input.getAttribute('data-img-upload');
@@ -1458,7 +1775,44 @@
       });
     });
 
+    editorForm.addEventListener('input', (e) => {
+      const el = e.target.closest('[data-gallery-field]');
+      if (!el) return;
+      const raw = el.getAttribute('data-gallery-field') || '';
+      const [kind, field, ...rest] = raw.split(':');
+      const id = rest.join(':');
+      if (!kind || !field || !id) return;
+      if (!['label', 'name', 'desc'].includes(field)) return;
+      updateGalleryItem(kind, id, { [field]: el.value });
+    });
+
     editorForm.addEventListener('click', (e) => {
+      const galleryDelete = e.target.closest('[data-gallery-delete]');
+      if (galleryDelete) {
+        const kind = galleryDelete.getAttribute('data-gallery-delete');
+        const id = galleryDelete.getAttribute('data-gallery-id');
+        if (!kind || !id) return;
+        const item = getGalleryItem(kind, id);
+        const label = kind === 'facilities' ? (item?.name || 'fasilitas ini') : (item?.label || 'produk ini');
+        if (!window.confirm(`Hapus "${label}" dari ${kind === 'facilities' ? 'daftar fasilitas' : 'galeri produk'}?`)) return;
+        if (removeGalleryItem(kind, id)) {
+          renderGalleries();
+          renderAdminGalleryLists();
+          persistGallery('Item berhasil dihapus.');
+        }
+        return;
+      }
+
+      const galleryEdit = e.target.closest('[data-gallery-edit]');
+      if (galleryEdit) {
+        const raw = galleryEdit.getAttribute('data-gallery-edit') || '';
+        const [kind, ...rest] = raw.split(':');
+        const id = rest.join(':');
+        if (!kind || !id) return;
+        openGalleryImageEditor(kind, id);
+        return;
+      }
+
       const resetBtnEl = e.target.closest('[data-img-reset]');
       if (resetBtnEl) {
         const key = resetBtnEl.getAttribute('data-img-reset');
@@ -1482,6 +1836,7 @@
     /* ----- Image Editor ----- */
     const editorState = {
       key: '',
+      target: null, // {type:'static', key} | {type:'gallery', kind, id}
       label: '',
       sourceSrc: '',
       image: null,
@@ -1627,6 +1982,7 @@
         setStatus('Membuka editor gambar...', false);
         const img = await loadImageElement(src);
         editorState.key = key;
+        editorState.target = { type: 'static', key };
         editorState.label = getImageLabel(key);
         editorState.sourceSrc = src;
         editorState.image = img;
@@ -1660,8 +2016,55 @@
       }
     };
 
+    const openGalleryImageEditor = async (kind, id) => {
+      ensureGalleryData();
+      const item = getGalleryItem(kind, id);
+      if (!item || !item.image) {
+        setStatus('Sumber gambar galeri tidak ditemukan.', true);
+        return;
+      }
+      const labelPrefix = kind === 'facilities' ? 'Fasilitas' : 'Produk';
+      const label = kind === 'facilities' ? (item.name || labelPrefix) : (item.label || labelPrefix);
+      try {
+        setStatus('Membuka editor gambar...', false);
+        const img = await loadImageElement(item.image);
+        editorState.key = '';
+        editorState.target = { type: 'gallery', kind, id };
+        editorState.label = label;
+        editorState.sourceSrc = item.image;
+        editorState.image = img;
+        editorState.natW = img.naturalWidth || img.width || 1;
+        editorState.natH = img.naturalHeight || img.height || 1;
+        editorState.zoom = 100;
+        editorState.offsetX = 0;
+        editorState.offsetY = 0;
+        editorState.rotation = 0;
+        editorState.flipH = false;
+        editorState.flipV = false;
+        editorState.brightness = 100;
+        editorState.contrast = 100;
+        editorState.saturate = 100;
+        editorState.aspect = 'original';
+
+        if (imageEditorName) imageEditorName.textContent = editorState.label;
+        if (imageEditorStatus) imageEditorStatus.textContent = '';
+        syncEditorControls();
+        drawImageEditor();
+
+        if (dashModal) dashModal.hidden = true;
+        if (imageEditorModal) imageEditorModal.hidden = false;
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('admin-open');
+        setStatus('', false);
+      } catch (err) {
+        console.error(err);
+        setStatus('Gagal membuka editor gambar.', true);
+      }
+    };
+
     const applyEditedImage = async () => {
-      if (!editorState.key || !editorState.image || !imageEditorCanvas) return;
+      if ((!editorState.key && !editorState.target) || !editorState.image || !imageEditorCanvas) return;
       try {
         if (imageEditorStatus) {
           imageEditorStatus.style.color = '#b8f7dc';
@@ -1675,10 +2078,18 @@
         const isWebp = srcLower.startsWith('data:image/webp') || srcLower.endsWith('.webp');
         const outMime = (isPng || isWebp) ? 'image/png' : 'image/jpeg';
         const dataUrl = imageEditorCanvas.toDataURL(outMime, outMime === 'image/jpeg' ? 0.9 : undefined);
-        imageMap[editorState.key] = dataUrl;
-        applyImagesToPage(imageMap);
-        refreshImagePreviews();
-        persistImages(`Gambar "${editorState.label}" berhasil diedit dan diterapkan.`);
+
+        if (editorState.target && editorState.target.type === 'gallery') {
+          updateGalleryItem(editorState.target.kind, editorState.target.id, { image: dataUrl });
+          renderGalleries();
+          renderAdminGalleryLists();
+          persistGallery(`Gambar "${editorState.label}" berhasil diedit dan diterapkan.`);
+        } else {
+          imageMap[editorState.key] = dataUrl;
+          applyImagesToPage(imageMap);
+          refreshImagePreviews();
+          persistImages(`Gambar "${editorState.label}" berhasil diedit dan diterapkan.`);
+        }
         closeImageEditor();
       } catch (err) {
         console.error(err);
@@ -1765,6 +2176,40 @@
       }, { passive: false });
     }
 
+    const addProductBtn = document.getElementById('admin-add-product');
+    const addFacilityBtn = document.getElementById('admin-add-facility');
+
+    if (addProductBtn) {
+      addProductBtn.addEventListener('click', () => {
+        ensureGalleryData();
+        const nextIndex = galleryData.products.length + 1;
+        galleryData.products.push(normalizeProductItem({
+          id: uid('prd'),
+          image: 'images/product-1.jpg',
+          label: `Produk ${nextIndex}`
+        }, galleryData.products.length));
+        renderAdminProductList();
+        renderProductsGallery();
+        setStatus('Item produk baru ditambahkan. Upload gambar & isi keterangan, lalu klik Simpan & Terapkan.', false);
+      });
+    }
+
+    if (addFacilityBtn) {
+      addFacilityBtn.addEventListener('click', () => {
+        ensureGalleryData();
+        const nextIndex = galleryData.facilities.length + 1;
+        galleryData.facilities.push(normalizeFacilityItem({
+          id: uid('fac'),
+          image: 'images/machine-1.jpg',
+          name: `Fasilitas Baru ${nextIndex}`,
+          desc: 'Deskripsi fasilitas.'
+        }, galleryData.facilities.length));
+        renderAdminFacilityList();
+        renderFacilitiesGallery();
+        setStatus('Item fasilitas baru ditambahkan. Upload gambar & isi keterangan, lalu klik Simpan & Terapkan.', false);
+      });
+    }
+
     if (secTabs) {
       secTabs.addEventListener('click', (e) => {
         const btn = e.target.closest('.admin-sec-tab');
@@ -1784,9 +2229,21 @@
     if (saveBtn) {
       saveBtn.addEventListener('click', () => {
         const updated = collectContentFromForm();
+        ensureGalleryData();
+        // Sync any gallery field edits that may not have fired input (defensive)
+        document.querySelectorAll('[data-gallery-field]').forEach((el) => {
+          const raw = el.getAttribute('data-gallery-field') || '';
+          const [kind, field, ...rest] = raw.split(':');
+          const id = rest.join(':');
+          if (!kind || !field || !id) return;
+          if (!['label', 'name', 'desc'].includes(field)) return;
+          updateGalleryItem(kind, id, { [field]: el.value });
+        });
+        galleryData = normalizeGallery(galleryData);
         try {
           saveContentMap(updated);
           saveImagesMap(imageMap);
+          saveGallery(galleryData);
         } catch (err) {
           console.error('Gagal menyimpan:', err);
           setStatus('Gagal menyimpan. Penyimpanan browser mungkin penuh (terutama jika gambar besar). Coba kecilkan gambar lalu simpan lagi.', true);
@@ -1794,8 +2251,10 @@
         }
         applyContentToPage(updated);
         applyImagesToPage(imageMap);
+        renderGalleries();
         refreshImagePreviews();
-        setStatus('Perubahan teks & gambar berhasil disimpan dan diterapkan ke halaman!', false);
+        renderAdminGalleryLists();
+        setStatus('Perubahan teks, gambar, dan galeri berhasil disimpan dan diterapkan ke halaman!', false);
       });
     }
 
@@ -1804,22 +2263,39 @@
         if (!window.confirm('Kembalikan seluruh teks dan gambar halaman ke pengaturan asli bawaan?')) return;
         localStorage.removeItem(CONTENT_KEY);
         localStorage.removeItem(IMAGES_KEY);
+        localStorage.removeItem(GALLERY_KEY);
         imageMap = {};
+        galleryData = normalizeGallery({
+          products: defaultGallery.products.map((d, i) => ({ id: d.id || uid('prd'), image: d.image, label: d.label })),
+          facilities: defaultGallery.facilities.map((d, i) => ({ id: d.id || uid('fac'), image: d.image, name: d.name, desc: d.desc }))
+        });
         applyContentToPage(defaultContent);
         applyImagesToPage({});
+        renderGalleries();
         populateEditorFields();
         refreshImagePreviews();
-        setStatus('Semua konten dan gambar telah dikembalikan ke pengaturan awal.', false);
+        renderAdminGalleryLists();
+        setStatus('Semua konten, gambar, dan galeri telah dikembalikan ke pengaturan awal.', false);
       });
     }
 
     if (exportBtn) {
       exportBtn.addEventListener('click', () => {
+        // sync gallery fields from DOM before export
+        document.querySelectorAll('[data-gallery-field]').forEach((el) => {
+          const raw = el.getAttribute('data-gallery-field') || '';
+          const [kind, field, ...rest] = raw.split(':');
+          const id = rest.join(':');
+          if (!kind || !field || !id) return;
+          if (!['label', 'name', 'desc'].includes(field)) return;
+          updateGalleryItem(kind, id, { [field]: el.value });
+        });
         const payload = {
-          __format: 'gaa-admin-backup-v2',
+          __format: 'gaa-admin-backup-v3',
           exportedAt: new Date().toISOString(),
           content: { ...defaultContent, ...loadSavedContent(), ...collectContentFromForm() },
-          images: { ...imageMap }
+          images: { ...imageMap },
+          gallery: normalizeGallery(galleryData)
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -1849,24 +2325,57 @@
 
             let contentData = null;
             let imagesData = null;
+            let galleryDataImport = null;
 
-            if (parsed.__format === 'gaa-admin-backup-v2' || parsed.content || parsed.images) {
+            if (parsed.__format === 'gaa-admin-backup-v3' || parsed.__format === 'gaa-admin-backup-v2' || parsed.content || parsed.images || parsed.gallery) {
               contentData = (parsed.content && typeof parsed.content === 'object' && !Array.isArray(parsed.content)) ? parsed.content : {};
               imagesData = (parsed.images && typeof parsed.images === 'object' && !Array.isArray(parsed.images)) ? parsed.images : {};
+              galleryDataImport = (parsed.gallery && typeof parsed.gallery === 'object' && !Array.isArray(parsed.gallery)) ? parsed.gallery : null;
             } else {
               // Legacy format: flat content map
               contentData = parsed;
               imagesData = { ...imageMap };
+              galleryDataImport = null;
             }
 
             saveContentMap(contentData);
             imageMap = { ...imagesData };
             saveImagesMap(imageMap);
+            if (galleryDataImport) {
+              galleryData = normalizeGallery(galleryDataImport);
+              saveGallery(galleryData);
+            } else {
+              // Legacy backup (no gallery): migrate from imported content/image keys
+              const migratedProducts = defaultGallery.products.map((d, i) => {
+                const oldImgKey = d._imgKey || `img.product${i + 1}`;
+                const oldTagKey = d._tagKey || `products.tag${i + 1}`;
+                return {
+                  id: d.id || uid('prd'),
+                  image: (imageMap && imageMap[oldImgKey]) || d.image || `images/product-${i + 1}.jpg`,
+                  label: (contentData && typeof contentData[oldTagKey] === 'string') ? contentData[oldTagKey] : (d.label || `Produk ${i + 1}`)
+                };
+              });
+              const migratedFacilities = defaultGallery.facilities.map((d, i) => {
+                const oldImgKey = d._imgKey || `img.machine${i + 1}`;
+                const oldNameKey = d._nameKey || `facilities.item${i + 1}Name`;
+                const oldDescKey = d._descKey || `facilities.item${i + 1}Desc`;
+                return {
+                  id: d.id || uid('fac'),
+                  image: (imageMap && imageMap[oldImgKey]) || d.image || `images/machine-${i + 1}.jpg`,
+                  name: (contentData && typeof contentData[oldNameKey] === 'string') ? contentData[oldNameKey] : (d.name || `Fasilitas ${i + 1}`),
+                  desc: (contentData && typeof contentData[oldDescKey] === 'string') ? contentData[oldDescKey] : (d.desc || '')
+                };
+              });
+              galleryData = normalizeGallery({ products: migratedProducts, facilities: migratedFacilities });
+              saveGallery(galleryData);
+            }
             applyContentToPage(contentData);
             applyImagesToPage(imageMap);
+            renderGalleries();
             populateEditorFields();
             refreshImagePreviews();
-            setStatus('Backup berhasil di-import dan diterapkan (teks & gambar).', false);
+            renderAdminGalleryLists();
+            setStatus('Backup berhasil di-import dan diterapkan (teks, gambar, galeri).', false);
           } catch (err) {
             console.error('Import gagal:', err);
             setStatus('Gagal membaca file JSON. Pastikan format backup valid.', true);

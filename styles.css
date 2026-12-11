@@ -3386,6 +3386,10 @@ table {
   border: 1px solid rgba(255, 211, 106, 0.18);
 }
 .admin-help-text strong { color: var(--warm); }
+.admin-help-text--inline {
+  padding: 8px 10px;
+  font-size: 12px;
+}
 
 .admin-image-groups {
   display: flex;
@@ -3397,6 +3401,19 @@ table {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.admin-image-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(255,255,255,0.12);
+}
+.admin-image-group-head .admin-image-group-title {
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .admin-image-group-title {
@@ -3413,6 +3430,9 @@ table {
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
 }
+.admin-image-grid--cards {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
 
 .admin-image-card {
   display: flex;
@@ -3423,6 +3443,64 @@ table {
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,255,255,0.1);
   min-width: 0;
+}
+
+.admin-image-card--gallery {
+  gap: 8px;
+}
+.admin-image-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.admin-image-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffd9bf;
+  background: rgba(255, 140, 90, 0.14);
+  border: 1px solid rgba(255, 140, 90, 0.25);
+}
+.admin-icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: var(--paper-muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+.admin-icon-btn:hover { background: rgba(255,255,255,0.12); color: var(--paper); }
+.admin-icon-btn.danger { color: #ffb8b8; border-color: rgba(255,110,110,0.25); }
+.admin-icon-btn.danger:hover { background: rgba(255,92,92,0.16); }
+
+.admin-image-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-field--compact .admin-label {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.admin-field--compact .admin-input {
+  padding: 8px 10px;
+  font-size: 12px;
+  min-height: 36px;
+}
+.admin-field--compact .admin-textarea {
+  min-height: 58px;
 }
 
 .admin-image-preview-wrap {

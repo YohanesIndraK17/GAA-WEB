@@ -1195,7 +1195,8 @@
     };
 
     const collectContentFromForm = () => {
-      const updated = {};
+      // Start from existing saved content so hidden/removed form sections don't wipe saved values.
+      const updated = { ...loadSavedContent() };
       editorForm.querySelectorAll('[data-key]').forEach((input) => {
         const key = input.getAttribute('data-key');
         if (!key) return;

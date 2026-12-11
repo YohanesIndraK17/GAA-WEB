@@ -76,6 +76,10 @@
 <?php include __DIR__ . '/chatbot.php'; ?>
 <?php include __DIR__ . '/admin.php'; ?>
 
+<?php if (!empty($published_data)): ?>
+  <script type="application/json" id="gaa-published-data"><?php echo $published_data; ?></script>
+<?php endif; ?>
+
   <script src="script.js"></script>
 </body>
 </html>

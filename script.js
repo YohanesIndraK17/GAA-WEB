@@ -1202,8 +1202,8 @@
     };
 
     const collectContentFromForm = () => {
-      // Start from existing saved content so hidden/removed form sections don't wipe saved values.
-      const updated = { ...loadSavedContent() };
+      // Start from published + saved content so hidden/removed form sections don't wipe values.
+      const updated = { ...publishedContent, ...loadSavedContent() };
       editorForm.querySelectorAll('[data-key]').forEach((input) => {
         const key = input.getAttribute('data-key');
         if (!key) return;
@@ -1225,9 +1225,9 @@
     };
 
     const buildInitialGallery = (savedContent, savedImages) => {
-      const hasSaved = !!loadSavedGallery();
       const saved = loadSavedGallery();
-      if (hasSaved) return normalizeGallery(saved);
+      if (saved) return normalizeGallery(saved);
+      if (publishedGallery) return normalizeGallery(publishedGallery);
 
       // Migrate from old static/default setup
       const products = defaultGallery.products.map((d, i) => {
@@ -1434,9 +1434,39 @@
       if (!galleryData.facilities.length) galleryData.facilities = defaultGallery.facilities.map((it, i) => normalizeFacilityItem(it, i));
     };
 
+    /* ----- Published content (hasil Export admin yang di-commit ke repo) ----- */
+    let publishedContent = {};
+    let publishedImages = {};
+    let publishedGallery = null;
+
+    const loadPublishedData = () => {
+      try {
+        const el = document.getElementById('gaa-published-data');
+        if (!el) return;
+        const b64 = (el.textContent || '').trim();
+        if (!b64) return;
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const json = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(json);
+        if (!parsed || typeof parsed !== 'object') return;
+        if (parsed.content && typeof parsed.content === 'object' && !Array.isArray(parsed.content)) {
+          publishedContent = parsed.content;
+        }
+        if (parsed.images && typeof parsed.images === 'object' && !Array.isArray(parsed.images)) {
+          publishedImages = parsed.images;
+        }
+        if (parsed.gallery && typeof parsed.gallery === 'object' && !Array.isArray(parsed.gallery)) {
+          publishedGallery = parsed.gallery;
+        }
+      } catch (err) {
+        console.warn('Gagal membaca data publish:', err);
+      }
+    };
+
     captureDefaults();
-    imageMap = { ...loadSavedImages() };
-    const savedContentInitial = loadSavedContent();
+    loadPublishedData();
+    imageMap = { ...publishedImages, ...loadSavedImages() };
+    const savedContentInitial = { ...publishedContent, ...loadSavedContent() };
     galleryData = buildInitialGallery(savedContentInitial, imageMap);
     applyContentToPage(savedContentInitial);
     applyImagesToPage(imageMap);
@@ -1519,7 +1549,7 @@
     };
 
     const populateEditorFields = () => {
-      const current = { ...defaultContent, ...loadSavedContent() };
+      const current = { ...defaultContent, ...publishedContent, ...loadSavedContent() };
       editorForm.querySelectorAll('[data-key]').forEach((input) => {
         const key = input.getAttribute('data-key');
         if (!key) return;
@@ -2288,18 +2318,20 @@
         localStorage.removeItem(CONTENT_KEY);
         localStorage.removeItem(IMAGES_KEY);
         localStorage.removeItem(GALLERY_KEY);
-        imageMap = {};
-        galleryData = normalizeGallery({
-          products: defaultGallery.products.map((d, i) => ({ id: d.id || uid('prd'), image: d.image, label: d.label })),
-          facilities: defaultGallery.facilities.map((d, i) => ({ id: d.id || uid('fac'), image: d.image, name: d.name, desc: d.desc }))
-        });
-        applyContentToPage(defaultContent);
-        applyImagesToPage({});
+        imageMap = { ...publishedImages };
+        galleryData = publishedGallery
+          ? normalizeGallery(publishedGallery)
+          : normalizeGallery({
+            products: defaultGallery.products.map((d, i) => ({ id: d.id || uid('prd'), image: d.image, label: d.label })),
+            facilities: defaultGallery.facilities.map((d, i) => ({ id: d.id || uid('fac'), image: d.image, name: d.name, desc: d.desc }))
+          });
+        applyContentToPage(publishedContent);
+        applyImagesToPage(imageMap);
         renderGalleries();
         populateEditorFields();
         refreshImagePreviews();
         renderAdminGalleryLists();
-        setStatus('Semua konten, gambar, dan galeri telah dikembalikan ke pengaturan awal.', false);
+        setStatus('Perubahan lokal direset. Halaman kembali ke versi published (atau bawaan).', false);
       });
     }
 
@@ -2317,7 +2349,7 @@
         const payload = {
           __format: 'gaa-admin-backup-v3',
           exportedAt: new Date().toISOString(),
-          content: { ...defaultContent, ...loadSavedContent(), ...collectContentFromForm() },
+          content: { ...defaultContent, ...publishedContent, ...loadSavedContent(), ...collectContentFromForm() },
           images: { ...imageMap },
           gallery: normalizeGallery(galleryData)
         };

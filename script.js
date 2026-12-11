@@ -1227,6 +1227,25 @@
       return seeded;
     };
 
+    const closeAllModals = () => {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      authModal.hidden = true;
+      dashModal.hidden = true;
+      if (imageEditorModal) imageEditorModal.hidden = true;
+      document.body.classList.remove('admin-open');
+    };
+
+    const closeImageEditor = () => {
+      if (imageEditorModal) imageEditorModal.hidden = true;
+      if (dashModal) dashModal.hidden = false;
+      if (overlay) {
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+      document.body.classList.add('admin-open');
+    };
+
     const openAuthModal = async () => {
       await ensureDefaultAdmin();
       dashModal.hidden = true;

@@ -183,9 +183,9 @@
   window.addEventListener('load', setActiveLink);
   setActiveLink();
 
-  /* ---------- Contact form (mailto fallback) ---------- */
+  /* ---------- Contact form (send to sales@, Gmail compose fallback) ---------- */
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const name = form.elements['name'];
@@ -229,8 +229,9 @@
 
       const mailSubject = encodeURIComponent('[Website Inquiry] ' + subjectVal);
       const mailBody = encodeURIComponent(
-        'Name: ' + nameVal + '\n' +
-        'Email: ' + emailValue + '\n\n' +
+        'Full Name: ' + nameVal + '\n' +
+        'Email Address: ' + emailValue + '\n' +
+        'Subject: ' + subjectVal + '\n\n' +
         'Message:\n' + messageVal + '\n\n' +
         '---\nSent via gilangarthajaya.co.id website contact form'
       );
@@ -240,20 +241,58 @@
         + '&su=' + mailSubject
         + '&body=' + mailBody;
 
-      formNote.textContent = 'Membuka Gmail untuk mengirim pesan...';
-      formNote.classList.add('success');
+      const openGmailFallback = () => {
+        formNote.textContent = 'Membuka Gmail untuk mengirim pesan...';
+        formNote.className = 'form-note success';
 
-      // Small delay so the user sees the feedback
-      setTimeout(() => {
-        window.open(gmailUrl, '_blank', 'noopener');
-      }, 250);
+        // Small delay so the user sees the feedback
+        setTimeout(() => {
+          window.open(gmailUrl, '_blank', 'noopener');
+        }, 250);
 
-      // Soft reset after triggering Gmail
-      setTimeout(() => {
-        form.reset();
-        formNote.textContent = 'Jika Gmail tidak terbuka, silakan kirim email langsung ke sales@gilangarthajaya.co.id.';
-        formNote.className = 'form-note';
-      }, 1600);
+        // Soft reset after triggering Gmail
+        setTimeout(() => {
+          form.reset();
+          formNote.textContent = 'Jika Gmail tidak terbuka, silakan kirim email langsung ke sales@gilangarthajaya.co.id.';
+          formNote.className = 'form-note';
+        }, 1600);
+      };
+
+      formNote.textContent = 'Mengirim pesan...';
+      formNote.className = 'form-note success';
+
+      // Try to send through the serverless endpoint first (/api/contact).
+      // On static previews (file://) this fails and we fall back to Gmail compose.
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailValue,
+            subject: subjectVal,
+            message: messageVal,
+          }),
+        });
+        const data = await response.json().catch(() => null);
+
+        if (response.ok && data && data.mode === 'sent') {
+          form.reset();
+          formNote.textContent = 'Pesan berhasil dikirim ke sales@gilangarthajaya.co.id. Tim kami akan segera menghubungi Anda.';
+          formNote.className = 'form-note success';
+          return;
+        }
+
+        if (response.ok && data && data.mode === 'invalid') {
+          formNote.textContent = data.error || 'Mohon lengkapi data dengan benar.';
+          formNote.className = 'form-note error';
+          return;
+        }
+      } catch (_) {
+        /* API not available (static preview) -> use Gmail fallback */
+      }
+
+      openGmailFallback();
     });
 
     // Clear error on input

@@ -138,19 +138,7 @@
             </div>
           </article>
 
-          <article class="facility-card glass-panel reveal">
-            <div class="facility-media">
-              <img src="images/reference/facility-ref-04.jpg" alt="Bending Machine - GAA company profile" loading="lazy" decoding="async" width="1200" height="800" />
-              <div class="facility-media-sheen" aria-hidden="true"></div>
-            </div>
-            <div class="facility-body">
-              <p class="facility-index">10</p>
-              <div>
-                <h3 class="facility-name">Bending Machine</h3>
-                <p class="facility-desc">Bending machine documented in the GAA company profile.</p>
-              </div>
-            </div>
-          </article>
+          
 
           <article class="facility-card glass-panel reveal">
             <div class="facility-media">
@@ -158,7 +146,7 @@
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
-              <p class="facility-index">11</p>
+              <p class="facility-index">10</p>
               <div>
                 <h3 class="facility-name">Assembly Area</h3>
                 <p class="facility-desc">Assembly area documented in the GAA company profile.</p>
@@ -172,7 +160,7 @@
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
-              <p class="facility-index">12</p>
+              <p class="facility-index">11</p>
               <div>
                 <h3 class="facility-name">LVD PPEB</h3>
                 <p class="facility-desc">Press brake documented in the GAA company profile.</p>
@@ -186,7 +174,7 @@
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
-              <p class="facility-index">13</p>
+              <p class="facility-index">12</p>
               <div>
                 <h3 class="facility-name">Manufacturing Facility</h3>
                 <p class="facility-desc">Facility documented in the GAA company profile.</p>
@@ -200,7 +188,7 @@
               <div class="facility-media-sheen" aria-hidden="true"></div>
             </div>
             <div class="facility-body">
-              <p class="facility-index">14</p>
+              <p class="facility-index">13</p>
               <div>
                 <h3 class="facility-name">Welding Station</h3>
                 <p class="facility-desc">Welding equipment documented in the GAA company profile.</p>

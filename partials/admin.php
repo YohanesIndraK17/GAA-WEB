@@ -31,11 +31,6 @@
         </button>
       </header>
 
-      <div class="admin-auth-tabs" role="tablist" aria-label="Autentikasi Admin">
-        <button type="button" class="admin-auth-tab active" id="tab-login" role="tab" aria-selected="true" data-auth-tab="login">Masuk</button>
-        <button type="button" class="admin-auth-tab" id="tab-register" role="tab" aria-selected="false" data-auth-tab="register">Daftar Akun</button>
-      </div>
-
       <p class="admin-auth-notice" id="admin-auth-notice" role="status" aria-live="polite"></p>
 
       <!-- Login Form -->
@@ -52,29 +47,6 @@
           </div>
         </label>
         <button type="submit" class="btn btn-primary admin-submit-btn">Masuk ke Dashboard</button>
-      </form>
-
-      <!-- Register Form -->
-      <form class="admin-auth-form" id="admin-register-form" novalidate hidden>
-        <label class="admin-field">
-          <span class="admin-label">Username Baru</span>
-          <input class="admin-input" type="text" name="username" id="reg-username" placeholder="Minimal 3 karakter (huruf/angka)" autocomplete="username" required />
-        </label>
-        <label class="admin-field">
-          <span class="admin-label">Password Baru</span>
-          <div class="admin-pass-wrap">
-            <input class="admin-input" type="password" name="password" id="reg-password" placeholder="Minimal 6 karakter" autocomplete="new-password" required />
-            <button type="button" class="admin-pass-toggle" data-toggle-pass="reg-password" aria-label="Tampilkan password">Lihat</button>
-          </div>
-        </label>
-        <label class="admin-field">
-          <span class="admin-label">Konfirmasi Password</span>
-          <div class="admin-pass-wrap">
-            <input class="admin-input" type="password" name="confirmPassword" id="reg-confirm" placeholder="Ulangi password" autocomplete="new-password" required />
-            <button type="button" class="admin-pass-toggle" data-toggle-pass="reg-confirm" aria-label="Tampilkan password">Lihat</button>
-          </div>
-        </label>
-        <button type="submit" class="btn btn-primary admin-submit-btn">Daftar &amp; Buat Akun</button>
       </form>
     </section>
 

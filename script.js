@@ -882,10 +882,7 @@
     const dashCloseBtn = document.getElementById('admin-dash-close');
     const previewCloseBtn = document.getElementById('admin-preview-close');
 
-    const tabLogin = document.getElementById('tab-login');
-    const tabRegister = document.getElementById('tab-register');
     const loginForm = document.getElementById('admin-login-form');
-    const registerForm = document.getElementById('admin-register-form');
     const authNotice = document.getElementById('admin-auth-notice');
 
     const activeUserEl = document.getElementById('admin-active-user');
@@ -1218,46 +1215,6 @@
       authNotice.className = `admin-auth-notice show ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
     };
 
-    const switchAuthTab = (tabName) => {
-      const isLogin = tabName === 'login';
-      if (tabLogin && tabRegister) {
-        tabLogin.classList.toggle('active', isLogin);
-        tabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
-        tabRegister.classList.toggle('active', !isLogin);
-        tabRegister.setAttribute('aria-selected', !isLogin ? 'true' : 'false');
-      }
-      if (loginForm) loginForm.hidden = !isLogin;
-      if (registerForm) registerForm.hidden = isLogin;
-    };
-
-    const populateEditorFields = () => {
-      const current = { ...defaultContent, ...loadSavedContent() };
-      editorForm.querySelectorAll('[data-key]').forEach((input) => {
-        const key = input.getAttribute('data-key');
-        if (!key) return;
-        input.value = current[key] ?? '';
-      });
-    };
-
-    const closeAllModals = () => {
-      overlay.classList.remove('open');
-      overlay.setAttribute('aria-hidden', 'true');
-      authModal.hidden = true;
-      dashModal.hidden = true;
-      if (imageEditorModal) imageEditorModal.hidden = true;
-      document.body.classList.remove('admin-open');
-    };
-
-    const closeImageEditor = () => {
-      if (imageEditorModal) imageEditorModal.hidden = true;
-      if (dashModal) dashModal.hidden = false;
-      if (overlay) {
-        overlay.classList.add('open');
-        overlay.setAttribute('aria-hidden', 'false');
-      }
-      document.body.classList.add('admin-open');
-    };
-
     const openAuthModal = () => {
       const users = getUsers();
       dashModal.hidden = true;
@@ -1268,14 +1225,11 @@
       document.body.classList.add('admin-open');
 
       if (users.length === 0) {
-        switchAuthTab('register');
-        showNotice('Belum ada akun admin terdaftar. Silakan buat username dan password terlebih dahulu.', 'info');
-        setTimeout(() => document.getElementById('reg-username')?.focus(), 80);
+        showNotice('Belum ada akun admin. Masukkan username dan password, lalu klik Masuk untuk membuat akun admin pertama.', 'info');
       } else {
-        switchAuthTab('login');
         showNotice('Masukkan username dan password untuk masuk ke Dashboard Admin.', 'info');
-        setTimeout(() => document.getElementById('login-username')?.focus(), 80);
       }
+      setTimeout(() => document.getElementById('login-username')?.focus(), 80);
     };
 
     const openDashboard = (username) => {
@@ -1322,24 +1276,6 @@
     }, true);
 
     /* ----- Auth Events ----- */
-    if (tabLogin) {
-      tabLogin.addEventListener('click', () => {
-        switchAuthTab('login');
-        if (getUsers().length === 0) {
-          showNotice('Belum ada akun admin. Silakan daftar di tab Daftar Akun terlebih dahulu.', 'info');
-        } else {
-          showNotice('');
-        }
-      });
-    }
-
-    if (tabRegister) {
-      tabRegister.addEventListener('click', () => {
-        switchAuthTab('register');
-        showNotice('Buat username & password baru untuk mengakses Dashboard Admin.', 'info');
-      });
-    }
-
     authModal.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-toggle-pass');
@@ -1351,60 +1287,10 @@
       });
     });
 
-    if (registerForm) {
-      registerForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const username = (document.getElementById('reg-username')?.value || '').trim();
-        const password = document.getElementById('reg-password')?.value || '';
-        const confirm = document.getElementById('reg-confirm')?.value || '';
-
-        if (!/^[a-zA-Z0-9._-]{3,32}$/.test(username)) {
-          showNotice('Username minimal 3 karakter (hanya huruf, angka, titik, garis bawah, atau tanda hubung).', 'error');
-          document.getElementById('reg-username')?.focus();
-          return;
-        }
-        if (password.length < 6) {
-          showNotice('Password minimal 6 karakter.', 'error');
-          document.getElementById('reg-password')?.focus();
-          return;
-        }
-        if (password !== confirm) {
-          showNotice('Konfirmasi password tidak cocok.', 'error');
-          document.getElementById('reg-confirm')?.focus();
-          return;
-        }
-
-        const users = getUsers();
-        if (users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
-          showNotice('Username sudah terdaftar. Silakan gunakan username lain atau langsung Masuk.', 'error');
-          return;
-        }
-
-        const salt = randomSalt();
-        const hash = await hashPassword(password, salt);
-        users.push({ username, salt, hash, createdAt: Date.now() });
-        saveUsers(users);
-
-        registerForm.reset();
-        switchAuthTab('login');
-        const loginUserInput = document.getElementById('login-username');
-        const loginPassInput = document.getElementById('login-password');
-        if (loginUserInput) loginUserInput.value = username;
-        showNotice('Pendaftaran berhasil! Silakan masukkan password Anda untuk masuk ke Dashboard.', 'success');
-        loginPassInput?.focus();
-      });
-    }
-
     if (loginForm) {
       loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const users = getUsers();
-        if (users.length === 0) {
-          switchAuthTab('register');
-          showNotice('Belum ada akun terdaftar. Anda harus mendaftar username & password terlebih dahulu.', 'error');
-          return;
-        }
-
         const username = (document.getElementById('login-username')?.value || '').trim();
         const password = document.getElementById('login-password')?.value || '';
 
@@ -1413,9 +1299,29 @@
           return;
         }
 
+        // Bootstrap akun admin pertama saat belum ada akun (tanpa fitur daftar akun).
+        if (users.length === 0) {
+          if (!/^[a-zA-Z0-9._-]{3,32}$/.test(username)) {
+            showNotice('Username minimal 3 karakter (hanya huruf, angka, titik, garis bawah, atau tanda hubung).', 'error');
+            return;
+          }
+          if (password.length < 6) {
+            showNotice('Password minimal 6 karakter.', 'error');
+            return;
+          }
+          const salt = randomSalt();
+          const hash = await hashPassword(password, salt);
+          saveUsers([{ username, salt, hash, createdAt: Date.now() }]);
+          loginForm.reset();
+          showNotice('');
+          setSession(username);
+          openDashboard(username);
+          return;
+        }
+
         const matched = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
         if (!matched) {
-          showNotice('Username tidak ditemukan. Periksa kembali atau daftar akun baru.', 'error');
+          showNotice('Username tidak ditemukan.', 'error');
           return;
         }
 

@@ -80,6 +80,6 @@
   <script type="application/json" id="gaa-published-data"><?php echo $published_data; ?></script>
 <?php endif; ?>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=<?php echo is_file(__DIR__ . '/../script.js') ? filemtime(__DIR__ . '/../script.js') : '1'; ?>"></script>
 </body>
 </html>

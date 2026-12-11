@@ -18,7 +18,7 @@ $main_class = $main_class ?? 'home-main';
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=<?php echo is_file(__DIR__ . '/../styles.css') ? filemtime(__DIR__ . '/../styles.css') : '1'; ?>" />
 </head>
 <body>
   <!-- Ambient liquid background -->

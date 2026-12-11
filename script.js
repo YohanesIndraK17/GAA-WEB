@@ -1215,20 +1215,27 @@
       authNotice.className = `admin-auth-notice show ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
     };
 
-    const openAuthModal = () => {
+    const DEFAULT_ADMIN = { username: 'admin', password: 'GAAadmin123' };
+
+    const ensureDefaultAdmin = async () => {
       const users = getUsers();
+      if (users.length > 0) return users;
+      const salt = randomSalt();
+      const hash = await hashPassword(DEFAULT_ADMIN.password, salt);
+      const seeded = [{ username: DEFAULT_ADMIN.username, salt, hash, createdAt: Date.now(), seeded: true }];
+      saveUsers(seeded);
+      return seeded;
+    };
+
+    const openAuthModal = async () => {
+      await ensureDefaultAdmin();
       dashModal.hidden = true;
       if (imageEditorModal) imageEditorModal.hidden = true;
       authModal.hidden = false;
       overlay.classList.add('open');
       overlay.setAttribute('aria-hidden', 'false');
       document.body.classList.add('admin-open');
-
-      if (users.length === 0) {
-        showNotice('Belum ada akun admin. Masukkan username dan password, lalu klik Masuk untuk membuat akun admin pertama.', 'info');
-      } else {
-        showNotice('Masukkan username dan password untuk masuk ke Dashboard Admin.', 'info');
-      }
+      showNotice('Masukkan username dan password admin untuk masuk ke Dashboard.', 'info');
       setTimeout(() => document.getElementById('login-username')?.focus(), 80);
     };
 
@@ -1290,7 +1297,7 @@
     if (loginForm) {
       loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const users = getUsers();
+        const users = await ensureDefaultAdmin();
         const username = (document.getElementById('login-username')?.value || '').trim();
         const password = document.getElementById('login-password')?.value || '';
 
@@ -1299,29 +1306,9 @@
           return;
         }
 
-        // Bootstrap akun admin pertama saat belum ada akun (tanpa fitur daftar akun).
-        if (users.length === 0) {
-          if (!/^[a-zA-Z0-9._-]{3,32}$/.test(username)) {
-            showNotice('Username minimal 3 karakter (hanya huruf, angka, titik, garis bawah, atau tanda hubung).', 'error');
-            return;
-          }
-          if (password.length < 6) {
-            showNotice('Password minimal 6 karakter.', 'error');
-            return;
-          }
-          const salt = randomSalt();
-          const hash = await hashPassword(password, salt);
-          saveUsers([{ username, salt, hash, createdAt: Date.now() }]);
-          loginForm.reset();
-          showNotice('');
-          setSession(username);
-          openDashboard(username);
-          return;
-        }
-
         const matched = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
         if (!matched) {
-          showNotice('Username tidak ditemukan.', 'error');
+          showNotice('Akun tidak terdaftar. Hanya akun admin yang sudah terdaftar yang bisa masuk.', 'error');
           return;
         }
 

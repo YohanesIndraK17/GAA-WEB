@@ -1569,9 +1569,9 @@ table {
   height: auto;
   display: block;
   margin-inline: auto;
-  filter: saturate(0.2) contrast(1.02);
+  filter: none;
   mix-blend-mode: multiply;
-  opacity: 0.92;
+  opacity: 1;
 }
 
 .trust-strip {

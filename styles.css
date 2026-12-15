@@ -945,6 +945,7 @@ table {
   border-radius: 50%;
   border: 1px solid rgba(255, 154, 74, 0.25);
   pointer-events: none;
+  animation: orbitSpin 14s linear infinite;
 }
 
 .about-orbit::before {
@@ -965,6 +966,11 @@ table {
   border-radius: 50%;
   background: var(--aqua);
   box-shadow: 0 0 0 6px rgba(255, 154, 74, 0.12), 0 0 18px rgba(255, 154, 74, 0.8);
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .about-content {

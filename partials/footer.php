@@ -1,4 +1,4 @@
-  </main>
+﻿  </main>
 
   <!-- Footer -->
   <footer class="site-footer">
@@ -74,7 +74,9 @@
   </footer>
 
 <?php include __DIR__ . '/chatbot.php'; ?>
+<?php include __DIR__ . '/admin.php'; ?>
 
   <script src="script.js?v=<?php echo is_file(__DIR__ . '/../script.js') ? filemtime(__DIR__ . '/../script.js') : '1'; ?>"></script>
 </body>
 </html>
+

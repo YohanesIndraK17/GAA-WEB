@@ -911,3 +911,376 @@
   initChatbot();
 
 })();
+/* ---------- Admin dashboard (secret 6x logo click) ---------- */
+const initAdminDashboard = () => {
+  const brand = document.querySelector('.brand');
+  const overlay = document.getElementById('admin-overlay');
+  const backdrop = document.getElementById('admin-backdrop');
+  const authModal = document.getElementById('admin-auth-modal');
+  const dashModal = document.getElementById('admin-dash-modal');
+  const loginForm = document.getElementById('admin-login-form');
+  const authNotice = document.getElementById('admin-auth-notice');
+  const authClose = document.getElementById('admin-auth-close');
+  const dashClose = document.getElementById('admin-dash-close');
+  const logoutBtn = document.getElementById('admin-logout-btn');
+  const resetBtn = document.getElementById('admin-reset-btn');
+  const exportBtn = document.getElementById('admin-export-btn');
+  const importBtn = document.getElementById('admin-import-btn');
+  const importFile = document.getElementById('admin-import-file');
+  const activeUserEl = document.getElementById('admin-active-user');
+  const textWrap = document.getElementById('admin-text-fields');
+  const imageWrap = document.getElementById('admin-image-fields');
+  const editorForm = document.getElementById('admin-editor-form');
+  const saveStatus = document.getElementById('admin-save-status');
+  const secTabs = document.getElementById('admin-sec-tabs');
+
+  if (!brand || !overlay || !authModal || !dashModal || !loginForm) return;
+
+  const ADMIN_USER = 'indrut';
+  const ADMIN_PASS = 'indrut1';
+  const SESSION_KEY = 'gaa_admin_session_v1';
+  const CONTENT_KEY = 'gaa_admin_content_v1';
+  const IMAGES_KEY = 'gaa_admin_images_v1';
+
+  const showNotice = (msg, type) => {
+    if (!authNotice) return;
+    authNotice.textContent = msg || '';
+    authNotice.className = 'admin-auth-notice ' + (type || '');
+  };
+
+  const setStatus = (msg, isError) => {
+    if (!saveStatus) return;
+    saveStatus.textContent = msg || '';
+    saveStatus.className = 'admin-save-status' + (isError ? ' error' : msg ? ' success' : '');
+  };
+
+  const readJSON = (key, fallback) => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  };
+
+  const writeJSON = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+
+  const getSession = () => {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      return s && s.username ? s : null;
+    } catch (_) { return null; }
+  };
+  const setSession = (username) => sessionStorage.setItem(SESSION_KEY, JSON.stringify({ username, at: Date.now() }));
+  const clearSession = () => sessionStorage.removeItem(SESSION_KEY);
+
+  const openOverlay = () => {
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('admin-open');
+  };
+  const closeOverlay = () => {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('admin-open');
+    authModal.hidden = true;
+    dashModal.hidden = true;
+    showNotice('', '');
+    setStatus('', false);
+  };
+
+  const getTextNodes = () => Array.from(document.querySelectorAll('[data-cms]'));
+  const getImageNodes = () => Array.from(document.querySelectorAll('[data-cms-img]'));
+
+  const applyContent = (content) => {
+    const data = content && typeof content === 'object' ? content : {};
+    getTextNodes().forEach((el) => {
+      const key = el.getAttribute('data-cms');
+      if (!key) return;
+      if (!(key in el.dataset)) el.dataset.cmsDefault = el.textContent;
+      const val = Object.prototype.hasOwnProperty.call(data, key) ? data[key] : el.dataset.cmsDefault;
+      if (typeof val === 'string') el.textContent = val;
+    });
+  };
+
+  const applyImages = (images) => {
+    const data = images && typeof images === 'object' ? images : {};
+    getImageNodes().forEach((el) => {
+      const key = el.getAttribute('data-cms-img');
+      if (!key) return;
+      if (!el.dataset.cmsImgDefault) el.dataset.cmsImgDefault = el.getAttribute('src') || '';
+      const val = Object.prototype.hasOwnProperty.call(data, key) ? data[key] : el.dataset.cmsImgDefault;
+      if (typeof val === 'string' && val.trim()) el.setAttribute('src', val);
+    });
+  };
+
+  const collectDefaults = () => {
+    const content = {};
+    getTextNodes().forEach((el) => {
+      const key = el.getAttribute('data-cms');
+      if (key) content[key] = el.dataset.cmsDefault ?? el.textContent ?? '';
+    });
+    const images = {};
+    getImageNodes().forEach((el) => {
+      const key = el.getAttribute('data-cms-img');
+      if (key) images[key] = el.dataset.cmsImgDefault ?? el.getAttribute('src') ?? '';
+    });
+    return { content, images };
+  };
+
+  const labelize = (key) => key
+    .replace(/^img\./, 'Gambar: ')
+    .replace(/[._-]+/g, ' ')
+    .replace(/\b\w/g, (m) => m.toUpperCase());
+
+  const buildTextFields = () => {
+    if (!textWrap) return;
+    const saved = readJSON(CONTENT_KEY, {});
+    const nodes = getTextNodes();
+    const seen = new Set();
+    textWrap.innerHTML = '';
+    nodes.forEach((el) => {
+      const key = el.getAttribute('data-cms');
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      const def = el.dataset.cmsDefault ?? el.textContent ?? '';
+      const val = typeof saved[key] === 'string' ? saved[key] : def;
+      const isLong = val.length > 90 || /lead|body|text|desc|address|foot|note/i.test(key);
+      const field = document.createElement('label');
+      field.className = 'admin-field';
+      const span = document.createElement('span');
+      span.className = 'admin-label';
+      span.textContent = labelize(key);
+      field.appendChild(span);
+      const input = isLong ? document.createElement('textarea') : document.createElement('input');
+      input.className = 'admin-input' + (isLong ? ' admin-textarea' : '');
+      if (!isLong) input.type = 'text';
+      if (isLong) input.rows = 3;
+      input.value = val;
+      input.dataset.adminContentKey = key;
+      field.appendChild(input);
+      textWrap.appendChild(field);
+    });
+  };
+
+  const buildImageFields = () => {
+    if (!imageWrap) return;
+    const saved = readJSON(IMAGES_KEY, {});
+    const nodes = getImageNodes();
+    const seen = new Set();
+    imageWrap.innerHTML = '';
+    nodes.forEach((el) => {
+      const key = el.getAttribute('data-cms-img');
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      const def = el.dataset.cmsImgDefault ?? el.getAttribute('src') ?? '';
+      const val = typeof saved[key] === 'string' && saved[key].trim() ? saved[key] : def;
+      const card = document.createElement('div');
+      card.className = 'admin-image-edit-card';
+      card.innerHTML = `
+        <div class="admin-image-edit-preview"><img src="${val.replace(/"/g, '&quot;')}" alt="${labelize(key)}" data-admin-img-preview="${key}"></div>
+        <div class="admin-image-edit-meta">
+          <label class="admin-field" style="margin:0">
+            <span class="admin-label">${labelize(key)}</span>
+            <input class="admin-input" type="text" value="${val.replace(/"/g, '&quot;')}" data-admin-image-key="${key}" placeholder="images/... atau URL gambar">
+          </label>
+          <div class="admin-image-actions">
+            <label class="admin-btn-ghost admin-btn-small admin-upload-label"><span>Upload</span><input type="file" accept="image/*" data-admin-image-upload="${key}" hidden></label>
+            <button type="button" class="admin-btn-ghost admin-btn-small admin-btn-danger" data-admin-image-reset="${key}">Reset</button>
+          </div>
+        </div>`;
+      imageWrap.appendChild(card);
+    });
+
+    imageWrap.querySelectorAll('[data-admin-image-upload]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        const key = input.getAttribute('data-admin-image-upload');
+        if (!file || !key) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = typeof reader.result === 'string' ? reader.result : '';
+          const textInput = imageWrap.querySelector(`[data-admin-image-key="${CSS.escape(key)}"]`);
+          const preview = imageWrap.querySelector(`[data-admin-img-preview="${CSS.escape(key)}"]`);
+          if (textInput) textInput.value = result;
+          if (preview) preview.src = result;
+          setStatus('Gambar siap disimpan. Klik "Simpan & Terapkan".', false);
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
+      });
+    });
+
+    imageWrap.querySelectorAll('[data-admin-image-reset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-admin-image-reset');
+        if (!key) return;
+        const node = document.querySelector(`[data-cms-img="${CSS.escape(key)}"]`);
+        const def = node?.dataset.cmsImgDefault || node?.getAttribute('src') || '';
+        const textInput = imageWrap.querySelector(`[data-admin-image-key="${CSS.escape(key)}"]`);
+        const preview = imageWrap.querySelector(`[data-admin-img-preview="${CSS.escape(key)}"]`);
+        if (textInput) textInput.value = def;
+        if (preview) preview.src = def;
+      });
+    });
+
+    imageWrap.querySelectorAll('[data-admin-image-key]').forEach((input) => {
+      input.addEventListener('input', () => {
+        const key = input.getAttribute('data-admin-image-key');
+        const preview = imageWrap.querySelector(`[data-admin-img-preview="${CSS.escape(key)}"]`);
+        if (preview && input.value.trim()) preview.src = input.value.trim();
+      });
+    });
+  };
+
+  const openAuth = () => {
+    dashModal.hidden = true;
+    authModal.hidden = false;
+    openOverlay();
+    showNotice('Masukkan username dan password admin.', 'info');
+    setTimeout(() => document.getElementById('admin-username')?.focus(), 60);
+  };
+
+  const openDashboard = (username) => {
+    authModal.hidden = true;
+    dashModal.hidden = false;
+    openOverlay();
+    if (activeUserEl) activeUserEl.textContent = username || ADMIN_USER;
+    buildTextFields();
+    buildImageFields();
+    setStatus('', false);
+  };
+
+  const openEntry = () => {
+    const session = getSession();
+    if (session && session.username === ADMIN_USER) openDashboard(session.username);
+    else openAuth();
+  };
+
+  // Apply saved content/images on load
+  applyContent(readJSON(CONTENT_KEY, {}));
+  applyImages(readJSON(IMAGES_KEY, {}));
+
+  // Secret trigger: 6 clicks on top GAA logo
+  let clicks = 0;
+  let clickTimer = null;
+  brand.addEventListener('click', (e) => {
+    clicks += 1;
+    clearTimeout(clickTimer);
+    if (clicks >= 6) {
+      e.preventDefault();
+      e.stopPropagation();
+      clicks = 0;
+      openEntry();
+      return;
+    }
+    clickTimer = setTimeout(() => { clicks = 0; }, 1200);
+  }, true);
+
+  authClose?.addEventListener('click', closeOverlay);
+  dashClose?.addEventListener('click', closeOverlay);
+  backdrop?.addEventListener('click', closeOverlay);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) closeOverlay();
+  });
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const username = (document.getElementById('admin-username')?.value || '').trim();
+    const password = (document.getElementById('admin-password')?.value || '').trim();
+    if (username !== ADMIN_USER || password !== ADMIN_PASS) {
+      showNotice('Username atau password salah.', 'error');
+      return;
+    }
+    setSession(ADMIN_USER);
+    loginForm.reset();
+    openDashboard(ADMIN_USER);
+  });
+
+  logoutBtn?.addEventListener('click', () => {
+    clearSession();
+    closeOverlay();
+    openAuth();
+  });
+
+  secTabs?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sec]');
+    if (!btn) return;
+    const sec = btn.getAttribute('data-sec');
+    secTabs.querySelectorAll('[data-sec]').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('[data-sec-panel]').forEach((p) => p.classList.toggle('active', p.getAttribute('data-sec-panel') === sec));
+  });
+
+  editorForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const content = {};
+    editorForm.querySelectorAll('[data-admin-content-key]').forEach((input) => {
+      const key = input.getAttribute('data-admin-content-key');
+      if (key) content[key] = input.value;
+    });
+    const images = {};
+    editorForm.querySelectorAll('[data-admin-image-key]').forEach((input) => {
+      const key = input.getAttribute('data-admin-image-key');
+      if (key && input.value.trim()) images[key] = input.value.trim();
+    });
+    writeJSON(CONTENT_KEY, content);
+    writeJSON(IMAGES_KEY, images);
+    applyContent(content);
+    applyImages(images);
+    setStatus('Tersimpan & diterapkan di browser ini.', false);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    if (!confirm('Kembalikan semua konten/gambar ke tampilan awal?')) return;
+    localStorage.removeItem(CONTENT_KEY);
+    localStorage.removeItem(IMAGES_KEY);
+    const defaults = collectDefaults();
+    applyContent({});
+    applyImages({});
+    buildTextFields();
+    buildImageFields();
+    setStatus('Konten dikembalikan ke default.', false);
+  });
+
+  exportBtn?.addEventListener('click', () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      content: readJSON(CONTENT_KEY, {}),
+      images: readJSON(IMAGES_KEY, {}),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gaa-admin-content.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  importBtn?.addEventListener('click', () => importFile?.click());
+  importFile?.addEventListener('change', async () => {
+    const file = importFile.files && importFile.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const content = data.content && typeof data.content === 'object' ? data.content : {};
+      const images = data.images && typeof data.images === 'object' ? data.images : {};
+      writeJSON(CONTENT_KEY, content);
+      writeJSON(IMAGES_KEY, images);
+      applyContent(content);
+      applyImages(images);
+      buildTextFields();
+      buildImageFields();
+      setStatus('Import berhasil diterapkan.', false);
+    } catch (_) {
+      setStatus('File JSON tidak valid.', true);
+    }
+    importFile.value = '';
+  });
+};
+
+try { initAdminDashboard(); } catch (err) { console.error('Admin init error:', err); }

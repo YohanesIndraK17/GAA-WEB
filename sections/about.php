@@ -4,6 +4,7 @@
         <div class="section-split">
           <div class="about-media reveal">
             <div class="about-media-frame glass-panel">
+              <div class="about-frame-glow" aria-hidden="true"></div>
               <img src="images/company.jpeg" alt="Sheet metal manufacturing at PT. Gilang Arthajaya Abadi" class="about-image" data-cms-img="img.about" loading="lazy" decoding="async" width="1024" height="576" />
             </div>
             <div class="about-badge glass-card">
